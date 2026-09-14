@@ -1,0 +1,10 @@
+node_modules/
+.svelte-kit/
+build/
+static/**/*.assets/
+.temp/
+test-results/
+playwright-report/
+.DS_Store
+*.timestamp-*.mjs
+*.example
