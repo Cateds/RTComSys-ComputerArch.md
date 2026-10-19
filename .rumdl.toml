@@ -47,6 +47,12 @@ respect-gitignore = true
 # Options: standard (default), gfm, commonmark, mkdocs, mdx, pandoc, quarto, obsidian, kramdown, azure_devops, myst, hugo, mdg, gh-aw
 # flavor = "mkdocs"
 
+# Per-file rule exceptions: the homepage links to /llms.txt and /llms-full.txt,
+# which the site generates at build time (they are routes, not source files), so
+# MD057 may skip that one file. Everything else still gets its links checked.
+[per-file-ignores]
+"content/index.md" = ["MD057"]
+
 # Rule-specific configurations (uncomment and modify as needed)
 
 # [MD003]
