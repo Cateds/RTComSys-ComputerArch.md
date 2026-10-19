@@ -17,6 +17,11 @@ export const siteConfig = {
   repository: "https://github.com/Cateds/RTComSys-ComputerArch.md",
   authorUrl: "https://cateds.github.io/",
   productionBase: "/RTComSys-ComputerArch.md/",
+  /** `:path` is replaced with the file's location inside `content/`. */
+  editLink: {
+    pattern: "https://github.com/Cateds/RTComSys-ComputerArch.md/edit/main/content/:path",
+    text: "在 GitHub 上编辑此页",
+  } as false | { pattern: string; text?: string },
   sidebar: [
     {
       text: "Contents",

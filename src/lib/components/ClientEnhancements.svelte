@@ -84,6 +84,19 @@
         };
         host.append(button);
       });
+
+      // Section anchors: every heading carries its own link to the fragment.
+      document.querySelectorAll<HTMLElement>(".doc-content :is(h2, h3, h4)[id]").forEach((heading) => {
+        if (heading.querySelector(".heading-anchor")) return;
+        if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+        const anchor = document.createElement("a");
+        anchor.className = "heading-anchor";
+        anchor.href = `#${heading.id}`;
+        anchor.setAttribute("aria-label", `链接到「${heading.textContent?.trim() ?? ""}」`);
+        anchor.textContent = "#";
+        anchor.addEventListener("click", () => heading.focus({ preventScroll: true }));
+        heading.append(anchor);
+      });
     }, 0);
     return () => window.clearTimeout(timeout);
   });
