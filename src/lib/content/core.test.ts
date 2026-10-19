@@ -5,7 +5,7 @@ import {
   naturalCompare,
   normalizeRoute,
   parseDocument,
-  sourceToRoute
+  sourceToRoute,
 } from "./core";
 
 describe("content routes", () => {
@@ -27,7 +27,7 @@ describe("document metadata", () => {
     expect(parsed.headings).toEqual([
       { depth: 1, text: "课程标题", id: "课程标题" },
       { depth: 2, text: "实时系统", id: "实时系统" },
-      { depth: 3, text: "Deadline Analysis", id: "deadline-analysis" }
+      { depth: 3, text: "Deadline Analysis", id: "deadline-analysis" },
     ]);
   });
 
@@ -47,7 +47,7 @@ describe("natural ordering", () => {
     expect(["lec10.md", "lec2.md", "lec1.md"].sort(naturalCompare)).toEqual([
       "lec1.md",
       "lec2.md",
-      "lec10.md"
+      "lec10.md",
     ]);
   });
 });

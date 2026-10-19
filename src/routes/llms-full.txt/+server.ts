@@ -16,11 +16,11 @@ export function GET() {
       `<!-- Source: ${page.route} -->`,
       "",
       page.body.trim(),
-      ""
-    ])
+      "",
+    ]),
   ].join("\n");
 
   return new Response(output, {
-    headers: { "content-type": "text/plain; charset=utf-8" }
+    headers: { "content-type": "text/plain; charset=utf-8" },
   });
 }

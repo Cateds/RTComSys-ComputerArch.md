@@ -15,7 +15,7 @@ export const markdownPlugins = {
     remarkMathJax,
     remarkMermaid,
     remarkExplicitHeadingIds,
-    remarkRewriteLinks
+    remarkRewriteLinks,
   ],
   rehypePlugins: [rehypeSlug],
   highlight: {
@@ -24,10 +24,10 @@ export const markdownPlugins = {
         lang: lang || "text",
         themes: {
           light: "github-light",
-          dark: "github-dark"
+          dark: "github-dark",
         },
-        defaultColor: false
-      })
+        defaultColor: false,
+      }),
   },
-  smartypants: false
+  smartypants: false,
 };

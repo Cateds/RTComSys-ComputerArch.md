@@ -7,7 +7,7 @@ const labels: Record<string, string> = {
   important: "Important",
   warning: "Warning",
   caution: "Caution",
-  danger: "Danger"
+  danger: "Danger",
 };
 
 function walk(node: any, visitor: (node: any) => void) {
@@ -32,16 +32,16 @@ export const remarkAlerts: Plugin<[], Root> = () => (tree) => {
       {
         type: "strong",
         data: { hProperties: { className: ["markdown-alert-title"] } },
-        children: [{ type: "text", value: labels[type] }]
+        children: [{ type: "text", value: labels[type] }],
       },
-      { type: "break" }
+      { type: "break" },
     );
     node.data = {
       hName: "blockquote",
       hProperties: {
         className: ["markdown-alert", `markdown-alert-${type}`],
-        "data-alert": type
-      }
+        "data-alert": type,
+      },
     };
   });
 };

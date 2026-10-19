@@ -6,7 +6,8 @@
     <meta name="theme-color" content="#f7faf8" />
     <script>
       const storedTheme = localStorage.getItem("theme");
-      const theme = storedTheme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      const theme =
+        storedTheme ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       document.documentElement.dataset.theme = theme;
     </script>
     %sveltekit.head%

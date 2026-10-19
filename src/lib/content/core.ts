@@ -32,7 +32,7 @@ export function parseDocument(source: string) {
     headings.push({
       depth: node.depth,
       text,
-      id: explicit?.[1] ?? slugger.slug(text)
+      id: explicit?.[1] ?? slugger.slug(text),
     });
   });
 
@@ -46,14 +46,14 @@ export function parseDocument(source: string) {
     frontmatter: parsed.data as Record<string, unknown>,
     headings,
     links,
-    images
+    images,
   };
 }
 
 export function deriveTitle(
   filename: string,
   frontmatter: Record<string, unknown>,
-  headings: Heading[]
+  headings: Heading[],
 ) {
   const sidebar = frontmatter.sidebar;
   if (sidebar && typeof sidebar === "object" && "title" in sidebar) {

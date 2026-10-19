@@ -23,26 +23,26 @@ export default defineConfig({
         directivePreprocess,
         mdsvex({
           extensions: [".svx", ".md"],
-          ...markdownPlugins
-        } as any)
+          ...markdownPlugins,
+        } as any),
       ],
       compilerOptions: {
         runes: ({ filename }) =>
           filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
-        experimental: { async: true }
+        experimental: { async: true },
       },
       adapter: adapter({ fallback: "404.html" }),
       paths: {
-        base: isPagesBuild ? productionBase : ""
+        base: isPagesBuild ? productionBase : "",
       },
       prerender: {
-        handleHttpError: "fail"
-      }
-    })
+        handleHttpError: "fail",
+      },
+    }),
   ],
   server: {
     fs: {
-      allow: ["."]
-    }
-  }
+      allow: ["."],
+    },
+  },
 });

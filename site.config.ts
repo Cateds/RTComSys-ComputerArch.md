@@ -19,8 +19,8 @@ export const siteConfig = {
   productionBase: "/RTComSys-ComputerArch.md/",
   sidebar: [
     {
-      text: "Part 1: TODO",
-      items: ["lectures/lec1"],
+      text: "Contents",
+      items: ["lectures/lec1", "lectures/lec11"],
     },
   ] satisfies SidebarItem[],
   giscus: false as

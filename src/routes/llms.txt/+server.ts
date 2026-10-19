@@ -16,12 +16,12 @@ export function GET() {
     "## Course notes",
     "",
     ...pages.flatMap((page) => [
-      `- [${page.title}](${origin}${page.route})${page.description ? `: ${page.description}` : ""}`
+      `- [${page.title}](${origin}${page.route})${page.description ? `: ${page.description}` : ""}`,
     ]),
-    ""
+    "",
   ].join("\n");
 
   return new Response(output, {
-    headers: { "content-type": "text/plain; charset=utf-8" }
+    headers: { "content-type": "text/plain; charset=utf-8" },
   });
 }

@@ -12,17 +12,21 @@ function routeFromSource(source: string) {
 
 function splitSuffix(url: string) {
   const index = url.search(/[?#]/);
-  return index < 0 ? { pathname: url, suffix: "" } : {
-    pathname: url.slice(0, index),
-    suffix: url.slice(index)
-  };
+  return index < 0
+    ? { pathname: url, suffix: "" }
+    : {
+        pathname: url.slice(0, index),
+        suffix: url.slice(index),
+      };
 }
 
 export const remarkRewriteLinks: Plugin<[], Root> = () => (tree, file) => {
   const legacyFilename = (file as typeof file & { filename?: string }).filename;
   const filename = (file.path ?? legacyFilename)?.replaceAll(path.sep, "/");
   const marker = "/content/";
-  const source = filename?.includes(marker) ? filename.slice(filename.indexOf(marker) + marker.length) : undefined;
+  const source = filename?.includes(marker)
+    ? filename.slice(filename.indexOf(marker) + marker.length)
+    : undefined;
   const base = process.env.DEPLOY_TARGET === "github-pages" ? "/RTComSys-ComputerArch.md" : "";
 
   visit(tree, "link", (node) => {

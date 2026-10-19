@@ -8,8 +8,8 @@ if (!configuredBrowser) process.env.PLAYWRIGHT_BROWSERS_PATH ??= "0";
 
 const renderer = import("mermaid-isomorphic").then(({ createMermaidRenderer }) =>
   createMermaidRenderer(
-    configuredBrowser ? { launchOptions: { executablePath: configuredBrowser } } : {}
-  )
+    configuredBrowser ? { launchOptions: { executablePath: configuredBrowser } } : {},
+  ),
 );
 
 async function renderMermaid(source: string) {
@@ -34,10 +34,10 @@ async function renderMermaid(source: string) {
           clusterBkg: "#f7faf8",
           clusterBorder: "#91aaa1",
           edgeLabelBackground: "#f7faf8",
-          textColor: "#1f302b"
+          textColor: "#1f302b",
         },
-        flowchart: { curve: "basis", htmlLabels: false }
-      }
+        flowchart: { curve: "basis", htmlLabels: false },
+      },
     });
 
     if (!result) throw new Error("Mermaid returned no render result.");
@@ -60,15 +60,15 @@ export const remarkMermaid: Plugin<[], Root> = () => async (tree, file) => {
         .then((svg) => {
           Object.assign(node, {
             type: "html",
-            value: `{@html ${JSON.stringify(`<figure class="mermaid-diagram" data-pagefind-ignore>${svg}</figure>`)}}`
+            value: `{@html ${JSON.stringify(`<figure class="mermaid-diagram" data-pagefind-ignore>${svg}</figure>`)}}`,
           } satisfies Html);
         })
         .catch((error: unknown) => {
           file.fail(
             `Mermaid could not render this diagram: ${error instanceof Error ? error.message : String(error)}`,
-            node
+            node,
           );
-        })
+        }),
     );
   });
 

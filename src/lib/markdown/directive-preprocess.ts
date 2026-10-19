@@ -24,5 +24,5 @@ export const directivePreprocess = {
     }
 
     return { code: output.join("\n") };
-  }
+  },
 };

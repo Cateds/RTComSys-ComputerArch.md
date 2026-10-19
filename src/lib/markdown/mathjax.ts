@@ -13,14 +13,14 @@ function getMathJax() {
     loader: { load: ["input/tex", "output/svg"] },
     output: {
       displayOverflow: "overflow",
-      linebreaks: { inline: false }
+      linebreaks: { inline: false },
     },
     tex: {
       macros: {
-        degree: "{^\\circ}"
-      }
+        degree: "{^\\circ}",
+      },
     },
-    svg: { fontCache: "local" }
+    svg: { fontCache: "local" },
   }));
 }
 
@@ -55,7 +55,7 @@ export const remarkMathJax: Plugin<[], Root> = () => async (tree, file) => {
           const markup = `<${tag} class="math math-${display ? "display" : "inline"}" role="math" aria-label="TeX: ${escapeAttribute(mathNode.value)}">${svg.replace("<mjx-container ", '<mjx-container aria-hidden="true" ')}</${tag}>`;
           Object.assign(node, {
             type: "html",
-            value: `{@html ${JSON.stringify(markup)}}`
+            value: `{@html ${JSON.stringify(markup)}}`,
           } satisfies Html);
         })
         .catch((error: unknown) => {
@@ -65,9 +65,9 @@ export const remarkMathJax: Plugin<[], Root> = () => async (tree, file) => {
             node,
             display
               ? ({ type: "code", lang: "math-error", value: mathNode.value } satisfies Code)
-              : ({ type: "inlineCode", value: mathNode.value } satisfies InlineCode)
+              : ({ type: "inlineCode", value: mathNode.value } satisfies InlineCode),
           );
-        })
+        }),
     );
   });
 

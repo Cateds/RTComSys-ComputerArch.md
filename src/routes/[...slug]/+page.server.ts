@@ -3,7 +3,7 @@ import {
   getDocument,
   getDocumentSource,
   getNavigation,
-  getPrerenderEntries
+  getPrerenderEntries,
 } from "$lib/content/manifest.server";
 
 export const entries = getPrerenderEntries;

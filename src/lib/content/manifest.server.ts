@@ -8,7 +8,7 @@ import {
   naturalCompare,
   normalizeRoute,
   parseDocument,
-  sourceToRoute
+  sourceToRoute,
 } from "./core";
 import type { DocumentMeta, PageNavigation, ResolvedSidebarItem } from "./types";
 
@@ -23,11 +23,13 @@ type InternalDocument = DocumentMeta & {
 
 function getLastUpdated(source: string) {
   try {
-    return execFileSync("git", ["log", "-1", "--format=%cI", "--", path.join("content", source)], {
-      cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"]
-    }).trim() || undefined;
+    return (
+      execFileSync("git", ["log", "-1", "--format=%cI", "--", path.join("content", source)], {
+        cwd: root,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim() || undefined
+    );
   } catch {
     return undefined;
   }
@@ -54,7 +56,7 @@ function buildDocuments() {
       frontmatter: parsed.frontmatter,
       body: parsed.body,
       links: parsed.links,
-      images: parsed.images
+      images: parsed.images,
     };
   });
 
@@ -79,7 +81,7 @@ function splitTarget(target: string) {
   const hash = target.indexOf("#");
   return {
     path: stripTarget(target),
-    fragment: hash >= 0 ? decodeURIComponent(target.slice(hash + 1)) : undefined
+    fragment: hash >= 0 ? decodeURIComponent(target.slice(hash + 1)) : undefined,
   };
 }
 
@@ -90,7 +92,9 @@ function resolveDocumentTarget(document: InternalDocument, target: string) {
     return { route: normalizeRoute(parsed.path), fragment: parsed.fragment };
   }
 
-  const relative = path.posix.normalize(path.posix.join(path.posix.dirname(document.source), parsed.path));
+  const relative = path.posix.normalize(
+    path.posix.join(path.posix.dirname(document.source), parsed.path),
+  );
   const withoutExtension = relative.replace(/\.(?:md|svx)$/, "");
   return { route: sourceToRoute(withoutExtension), fragment: parsed.fragment };
 }
@@ -116,7 +120,10 @@ function validateReferences(documents: InternalDocument[], routes: Map<string, I
         errors.push(`${document.source}: missing document ${target} (${resolved.route})`);
         continue;
       }
-      if (resolved.fragment && !destination.headings.some((heading) => heading.id === resolved.fragment)) {
+      if (
+        resolved.fragment &&
+        !destination.headings.some((heading) => heading.id === resolved.fragment)
+      ) {
         errors.push(`${document.source}: missing heading ${target}`);
       }
     }
@@ -142,16 +149,25 @@ function resolveSidebar(items: SidebarItem[]): ResolvedSidebarItem[] {
     const explicit = item.items ? resolveSidebar(item.items) : [];
     const generated = item.autogenerate
       ? manifest.documents
-          .filter((document) => path.posix.dirname(document.source) === item.autogenerate?.directory)
+          .filter(
+            (document) => path.posix.dirname(document.source) === item.autogenerate?.directory,
+          )
           .filter((document) => {
             const sidebar = document.frontmatter.sidebar;
-            return !(sidebar && typeof sidebar === "object" && "hidden" in sidebar && sidebar.hidden);
+            return !(
+              sidebar &&
+              typeof sidebar === "object" &&
+              "hidden" in sidebar &&
+              sidebar.hidden
+            );
           })
           .sort((a, b) => {
             const aSidebar = a.frontmatter.sidebar as { order?: number } | undefined;
             const bSidebar = b.frontmatter.sidebar as { order?: number } | undefined;
-            return (aSidebar?.order ?? Number.MAX_SAFE_INTEGER) -
-              (bSidebar?.order ?? Number.MAX_SAFE_INTEGER) || naturalCompare(a.source, b.source);
+            return (
+              (aSidebar?.order ?? Number.MAX_SAFE_INTEGER) -
+                (bSidebar?.order ?? Number.MAX_SAFE_INTEGER) || naturalCompare(a.source, b.source)
+            );
           })
           .map((document) => ({ text: document.title, link: document.route }))
       : [];
@@ -161,12 +177,14 @@ function resolveSidebar(items: SidebarItem[]): ResolvedSidebarItem[] {
       if (!document) throw new Error(`Sidebar references missing route: ${item.link}`);
     }
 
-    return [{
-      text: item.text,
-      link: item.link ? normalizeRoute(item.link) : undefined,
-      collapsed: item.collapsed,
-      items: [...explicit, ...generated]
-    }];
+    return [
+      {
+        text: item.text,
+        link: item.link ? normalizeRoute(item.link) : undefined,
+        collapsed: item.collapsed,
+        items: [...explicit, ...generated],
+      },
+    ];
   });
 }
 
@@ -204,7 +222,7 @@ export function getNavigation(route: string): PageNavigation {
     document ? { route: document.route, title: document.title } : undefined;
   return {
     previous: select(readingOrder[index - 1]),
-    next: select(readingOrder[index + 1])
+    next: select(readingOrder[index + 1]),
   };
 }
 
@@ -219,6 +237,6 @@ export function getLlmDocuments() {
     route: document.route,
     title: document.title,
     description: document.description,
-    body: document.body
+    body: document.body,
   }));
 }
