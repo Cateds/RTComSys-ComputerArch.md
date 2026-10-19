@@ -48,6 +48,7 @@
     "remark-math": "3.0.1",
     "remark-parse": "^11.0.0",
     "rumdl": "^0.2.73",
+    "sharp": "^0.35.5",
     "shiki": "^4.3.1",
     "sirv-cli": "^3.0.1",
     "svelte": "^5.56.4",

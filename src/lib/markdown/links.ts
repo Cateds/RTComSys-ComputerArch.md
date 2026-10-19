@@ -1,7 +1,33 @@
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import type { Root } from "mdast";
 import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
+
+type OptimizedImage = { src: string; width: number; height: number };
+
+const manifestFile = ".temp/images.json";
+let cachedImages: { modified: number; images: Record<string, OptimizedImage> } | undefined;
+
+/**
+ * The webp map written by `syncAssets()` (see `scripts/optimize-images.ts`).
+ * A missing manifest just means "keep the original files", so a reader that
+ * starts before the first conversion still renders.
+ */
+function optimizedImages() {
+  try {
+    const { mtimeMs } = statSync(manifestFile);
+    if (cachedImages?.modified === mtimeMs) return cachedImages.images;
+    const images = JSON.parse(readFileSync(manifestFile, "utf8")) as Record<
+      string,
+      OptimizedImage
+    >;
+    cachedImages = { modified: mtimeMs, images };
+    return images;
+  } catch {
+    return {};
+  }
+}
 
 function routeFromSource(source: string) {
   const withoutExtension = source.replace(/\.(?:md|svx)$/, "");
@@ -20,6 +46,10 @@ function splitSuffix(url: string) {
       };
 }
 
+function isExternal(url: string) {
+  return /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url);
+}
+
 export const remarkRewriteLinks: Plugin<[], Root> = () => (tree, file) => {
   const legacyFilename = (file as typeof file & { filename?: string }).filename;
   const filename = (file.path ?? legacyFilename)?.replaceAll(path.sep, "/");
@@ -28,6 +58,18 @@ export const remarkRewriteLinks: Plugin<[], Root> = () => (tree, file) => {
     ? filename.slice(filename.indexOf(marker) + marker.length)
     : undefined;
   const base = process.env.DEPLOY_TARGET === "github-pages" ? "/RTComSys-ComputerArch.md" : "";
+
+  /** Resolve a content-relative URL to the path it has on the served site. */
+  function contentPath(url: string) {
+    const { pathname, suffix } = splitSuffix(url);
+    if (!pathname) return undefined;
+    if (pathname.startsWith("/")) return { target: pathname, suffix };
+    if (!source) return undefined;
+    return {
+      target: `/${path.posix.normalize(path.posix.join(path.posix.dirname(source), pathname))}`,
+      suffix,
+    };
+  }
 
   visit(tree, "link", (node) => {
     if (/^(?:[a-z]+:|\/\/|mailto:|tel:)/i.test(node.url)) return;
@@ -46,11 +88,44 @@ export const remarkRewriteLinks: Plugin<[], Root> = () => (tree, file) => {
   });
 
   visit(tree, "image", (node) => {
-    if (!source || /^(?:[a-z]+:|\/\/|data:)/i.test(node.url)) return;
-    const { pathname, suffix } = splitSuffix(node.url);
-    const target = pathname.startsWith("/")
-      ? pathname
-      : `/${path.posix.normalize(path.posix.join(path.posix.dirname(source), pathname))}`;
-    node.url = `${base}${target}${suffix}`;
+    // Only converted pictures carry dimensions; for everything else the browser
+    // sizes the image itself, which beats a guessed aspect ratio.
+    const properties: Record<string, unknown> = { loading: "lazy", decoding: "async" };
+    if (source && !isExternal(node.url)) {
+      const resolved = contentPath(node.url);
+      const optimized = resolved && optimizedImages()[resolved.target];
+      if (resolved && optimized) {
+        node.url = `${base}${optimized.src}${resolved.suffix}`;
+        properties.width = optimized.width;
+        properties.height = optimized.height;
+      } else if (resolved) {
+        node.url = `${base}${resolved.target}${resolved.suffix}`;
+      }
+    }
+    const data = (node.data ?? {}) as { hProperties?: Record<string, unknown> };
+    node.data = { ...data, hProperties: { ...data.hProperties, ...properties } };
+  });
+
+  // Raw `<img>` tags (the Obsidian/EP export style) point at the same files.
+  visit(tree, "html", (node) => {
+    if (!source || !node.value.includes("<img")) return;
+    node.value = node.value.replace(/<img\b[^>]*>/gi, (tag) => {
+      const attribute = tag.match(/\bsrc\s*=\s*(["'])(.*?)\1/i);
+      if (!attribute || isExternal(attribute[2])) return tag;
+      const resolved = contentPath(attribute[2]);
+      const optimized = resolved && optimizedImages()[resolved.target];
+      if (!resolved || !optimized) return tag;
+      let rewritten = tag.replace(
+        attribute[0],
+        `src=${attribute[1]}${base}${optimized.src}${resolved.suffix}${attribute[1]}`,
+      );
+      // Insert before the closing bracket: `/>` keeps a stray slash otherwise.
+      const additions = [
+        /\bloading\s*=/i.test(rewritten) ? "" : ' loading="lazy"',
+        /\bdecoding\s*=/i.test(rewritten) ? "" : ' decoding="async"',
+      ].join("");
+      if (additions) rewritten = rewritten.replace(/\s*\/?>$/, `${additions}>`);
+      return rewritten;
+    });
   });
 };

@@ -682,6 +682,9 @@ button {
 }
 .doc-content img {
   display: block;
+  /* width/height attributes come from the converter: `height: auto` keeps the
+     intrinsic ratio (and the reserved space) while max-width scales the image. */
+  height: auto;
   max-width: min(100%, 720px);
   max-height: 680px;
   margin: 28px auto;
