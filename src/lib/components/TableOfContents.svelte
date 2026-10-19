@@ -1,58 +1,61 @@
 <script lang="ts">
-  import { page } from "$app/state";
   import type { Heading } from "$lib/content/types";
+  import { smoothScrollTo } from "$lib/toc";
 
-  let { headings }: { headings: Heading[] } = $props();
-  let active = $state("");
+  let {
+    headings,
+    active = "",
+    onselect,
+  }: {
+    headings: Heading[];
+    active?: string;
+    onselect?: (id: string) => void;
+  } = $props();
 
-  const visible = $derived(headings.filter((heading) => heading.depth >= 2 && heading.depth <= 4));
+  let list = $state<HTMLUListElement>();
 
+  // Keep the active entry inside the visible part of the scrolling sidebar.
   $effect(() => {
-    page.url.pathname;
-    const ids = visible.map((heading) => heading.id);
-    if (!ids.length) return;
+    const id = active;
+    const container = list?.closest<HTMLElement>("[data-toc-scroll]");
+    if (!id || !container || !list) return;
+    const item = [...list.querySelectorAll<HTMLElement>("li[data-toc-id]")].find(
+      (element) => element.dataset.tocId === id,
+    );
+    if (!item) return;
 
-    let observer: IntersectionObserver | undefined;
-    const timeout = window.setTimeout(() => {
-      const elements = ids.map((id) => document.getElementById(id)).filter((element): element is HTMLElement => Boolean(element));
-      const nextObserver = new IntersectionObserver(
-        (entries) => {
-          const current = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-          if (current?.target.id) active = current.target.id;
-        },
-        { rootMargin: "-82px 0px -72%", threshold: [0, 1] }
-      );
-      observer = nextObserver;
-      elements.forEach((element) => nextObserver.observe(element));
-    }, 0);
-
-    return () => {
-      window.clearTimeout(timeout);
-      observer?.disconnect();
-    };
+    const containerRect = container.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+    const offset = itemRect.top - containerRect.top - (containerRect.height - itemRect.height) / 2;
+    if (Math.abs(offset) < 16) return;
+    container.scrollBy({
+      top: offset,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
   });
 </script>
 
-{#if visible.length}
-  <nav class="page-toc" aria-label="本页目录">
-    <p>本页目录</p>
-    <ul>
-      {#each visible as heading}
-        <li class:active={active === heading.id} style={`--toc-depth:${heading.depth - 2}`}>
-          <a href={`#${heading.id}`}>{heading.text}</a>
+{#if headings.length}
+  <nav class="page-toc" aria-labelledby="page-toc-label">
+    <p id="page-toc-label">本页目录</p>
+    <ul bind:this={list}>
+      {#each headings as heading}
+        <li
+          data-toc-id={heading.id}
+          class:active={active === heading.id}
+          style={`--toc-depth:${heading.depth - 2}`}
+        >
+          <a
+            href={`#${heading.id}`}
+            aria-current={active === heading.id ? "true" : undefined}
+            onclick={() => onselect?.(heading.id)}>{heading.text}</a
+          >
         </li>
       {/each}
     </ul>
+    <button class="page-toc-top" type="button" onclick={() => smoothScrollTo(0)}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V4m-4 3.5 4-4 4 4" /></svg>
+      回到顶部
+    </button>
   </nav>
-
-  <details class="mobile-toc">
-    <summary>本页目录</summary>
-    <ul>
-      {#each visible as heading}
-        <li style={`--toc-depth:${heading.depth - 2}`}><a href={`#${heading.id}`}>{heading.text}</a></li>
-      {/each}
-    </ul>
-  </details>
 {/if}

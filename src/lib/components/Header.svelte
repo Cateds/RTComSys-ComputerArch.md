@@ -1,37 +1,74 @@
 <script lang="ts">
   import { base } from "$app/paths";
+  import { onMount } from "svelte";
+  import siteConfig from "../../../site.config";
 
   let {
+    open = false,
     onMenu,
-    onSearch
+    onSearch,
   }: {
+    open?: boolean;
     onMenu: () => void;
     onSearch: () => void;
   } = $props();
 
   let theme = $state<"light" | "dark">("light");
+  let shortcut = $state("⌘ K");
 
-  $effect(() => {
+  function applyTheme(next: "light" | "dark", persist: boolean) {
+    const root = document.documentElement;
+    root.classList.add("theme-transition");
+    root.dataset.theme = next;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", next === "dark" ? "#141716" : "#f7faf8");
+    if (persist) localStorage.setItem("theme", next);
+    window.setTimeout(() => root.classList.remove("theme-transition"), 320);
+  }
+
+  onMount(() => {
     theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    shortcut = /mac|iphone|ipad/i.test(navigator.platform) ? "⌘ K" : "Ctrl K";
+
+    // Follow the system preference until the reader picks a theme themselves.
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    const onSystemChange = (event: MediaQueryListEvent) => {
+      if (localStorage.getItem("theme")) return;
+      const next = event.matches ? "dark" : "light";
+      theme = next;
+      applyTheme(next, false);
+    };
+    media.addEventListener("change", onSystemChange);
+    return () => media.removeEventListener("change", onSystemChange);
   });
 
   function toggleTheme() {
-    theme = theme === "dark" ? "light" : "dark";
-    const root = document.documentElement;
-    root.classList.add("theme-transition");
-    root.dataset.theme = theme;
-    localStorage.setItem("theme", theme);
-    window.setTimeout(() => root.classList.remove("theme-transition"), 320);
+    const next = theme === "dark" ? "light" : "dark";
+    theme = next;
+    applyTheme(next, true);
   }
 </script>
 
 <header class="site-header" data-pagefind-ignore>
   <div class="header-inner">
-    <button class="icon-button menu-button" type="button" aria-label="打开课程目录" onclick={onMenu}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+    <button
+      class="icon-button menu-button"
+      type="button"
+      aria-label={open ? "关闭课程导航" : "打开课程导航"}
+      aria-expanded={open}
+      aria-controls="course-navigation"
+      onclick={onMenu}
+    >
+      <svg class="open-menu" viewBox="0 0 24 24" aria-hidden="true"
+        ><path d="M4 7h16M4 12h16M4 17h16" /></svg
+      >
+      <svg class="close-menu" viewBox="0 0 24 24" aria-hidden="true"
+        ><path d="m6 6 12 12M18 6 6 18" /></svg
+      >
     </button>
 
-    <a class="brand" href={`${base}/`} aria-label="返回首页">
+    <a class="brand" href={`${base}/`} aria-label={`返回首页：${siteConfig.title}`}>
       <span class="brand-mark">RT</span>
       <span class="brand-copy">
         <strong>RTComSys</strong>
@@ -41,23 +78,41 @@
 
     <nav class="top-nav" aria-label="主导航">
       <a href={`${base}/`}>首页</a>
-      <a href="https://github.com/Cateds/RTComSys-ComputerArch.md" target="_blank" rel="noreferrer">GitHub</a>
-      <a href="https://cateds.github.io/" target="_blank" rel="noreferrer">作者</a>
+      {#if siteConfig.repository}
+        <a href={siteConfig.repository} target="_blank" rel="noreferrer">GitHub</a>
+      {/if}
+      {#if siteConfig.authorUrl}
+        <a href={siteConfig.authorUrl} target="_blank" rel="noreferrer">作者</a>
+      {/if}
     </nav>
 
     <div class="header-actions">
       <button class="search-button" type="button" onclick={onSearch}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"
+          ><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg
+        >
         <span>搜索</span>
-        <kbd>⌘ K</kbd>
+        <kbd>{shortcut}</kbd>
       </button>
-      <button class="icon-button" type="button" aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"} onclick={toggleTheme}>
+      <button
+        class="icon-button"
+        type="button"
+        aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
+        onclick={toggleTheme}
+      >
         {#if theme === "dark"}
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><circle cx="12" cy="12" r="4" /><path
+              d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"
+            /></svg
+          >
         {:else}
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.2A8.4 8.4 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M20.2 15.2A8.4 8.4 0 0 1 8.8 3.8 8.5 8.5 0 1 0 20.2 15.2Z" /></svg
+          >
         {/if}
       </button>
     </div>
   </div>
+  <div class="header-progress" aria-hidden="true"><span></span></div>
 </header>

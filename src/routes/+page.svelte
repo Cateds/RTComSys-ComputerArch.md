@@ -8,7 +8,7 @@
   <meta name="description" content={siteConfig.description} />
 </svelte:head>
 
-<main class="home-page">
+<main class="home-page" id="main-content">
   <section class="hero">
     <p class="hero-kicker">RTComSys · Computer Architecture</p>
     <h1>{siteConfig.titleEn}</h1>

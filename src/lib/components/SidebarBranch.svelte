@@ -18,7 +18,7 @@
     </div>
   </details>
 {:else if item.link}
-  <a class:active class="sidebar-link" style={`--depth:${depth}`} href={`${base}${item.link}`}>{item.text}</a>
+  <a class:active class="sidebar-link" style={`--depth:${depth}`} href={`${base}${item.link}`} aria-current={active ? "page" : undefined}>{item.text}</a>
 {:else}
   <span class="sidebar-label">{item.text}</span>
 {/if}

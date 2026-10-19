@@ -64,18 +64,54 @@
         const code = pre.querySelector("code")?.textContent;
         if (!code) return;
         const button = document.createElement("button");
+        const host = pre.closest(".code-frame")?.querySelector(".code-head") ?? pre;
         button.className = "copy-code";
         button.type = "button";
         button.textContent = "复制";
         button.setAttribute("aria-label", "复制代码");
         button.onclick = async () => {
-          await navigator.clipboard.writeText(code);
+          try {
+            await navigator.clipboard.writeText(code);
+          } catch {
+            return;
+          }
           button.textContent = "已复制";
-          window.setTimeout(() => (button.textContent = "复制"), 1600);
+          button.dataset.copied = "true";
+          window.setTimeout(() => {
+            button.textContent = "复制";
+            delete button.dataset.copied;
+          }, 1600);
         };
-        pre.append(button);
+        host.append(button);
       });
     }, 0);
     return () => window.clearTimeout(timeout);
+  });
+
+  // Reading progress hairline in the header.
+  $effect(() => {
+    page.url.pathname;
+    const root = document.documentElement;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const scrollable = root.scrollHeight - window.innerHeight;
+      const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      root.style.setProperty("--reading-progress", progress.toFixed(4));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
+    update();
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("pageshow", schedule);
+      root.style.removeProperty("--reading-progress");
+    };
   });
 </script>
