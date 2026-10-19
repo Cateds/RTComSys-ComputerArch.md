@@ -87,9 +87,14 @@
     </button>
 
     <a class="brand" href={`${base}/`} aria-label={`返回首页：${siteConfig.title}`}>
-      <span class="brand-mark">RT</span>
+      <svg class="brand-mark" viewBox="0 0 36 24" aria-hidden="true">
+        <path class="mark-rail" d="M1 19.5h34" />
+        <path class="mark-trace" d="M4 19.5V9h7v10.5h6V9h7v10.5" />
+        <path class="mark-deadline" d="M30 4.5v15" />
+        <circle class="mark-node" cx="4" cy="19.5" r="2.2" />
+      </svg>
       <span class="brand-copy">
-        <strong>RTComSys</strong>
+        <strong>实时计算系统</strong>
         <small>Computer Architecture</small>
       </span>
     </a>
