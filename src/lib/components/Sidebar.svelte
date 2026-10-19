@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ResolvedSidebarItem } from "$lib/content/types";
+  import type { ResolvedSidebarItem } from "#lib/content/types.js";
   import SidebarBranch from "./SidebarBranch.svelte";
 
   let { items, mobile = false }: { items: ResolvedSidebarItem[]; mobile?: boolean } = $props();

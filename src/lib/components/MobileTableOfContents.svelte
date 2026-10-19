@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import type { Heading } from "$lib/content/types";
-  import { smoothScrollTo } from "$lib/toc";
+  import type { Heading } from "#lib/content/types.js";
+  import { smoothScrollTo } from "#lib/toc.js";
 
   let {
     headings,

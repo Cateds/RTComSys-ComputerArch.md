@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { base } from "$app/paths";
-  import ContentRenderer from "$lib/components/ContentRenderer.svelte";
-  import type { DocumentMeta } from "$lib/content/types";
+  import { resolve } from "$app/paths";
+  import ContentRenderer from "#lib/components/ContentRenderer.svelte";
+  import type { DocumentMeta } from "#lib/content/types.js";
   import siteConfig from "../../site.config";
 
   type HeroAction = { theme?: "brand" | "alt"; text?: string; link?: string };
@@ -43,7 +43,7 @@
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(link)) return link;
     const path = link.startsWith("/") ? link : `/${link}`;
     const isFile = /\.[a-z0-9]+$/i.test(path);
-    return `${base}${path.endsWith("/") || isFile ? path : `${path}/`}`;
+    return resolve(path.endsWith("/") || isFile ? path : `${path}/`);
   }
 
   const isExternal = (link: string) => /^(?:https?:)?\/\//i.test(link);

@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { base } from "$app/paths";
+  import { asset } from "$app/paths";
   import { goto } from "$app/navigation";
+  import type { AssetPath } from "$app/types";
   import { onMount } from "svelte";
 
   type SearchResult = {
@@ -24,7 +25,9 @@
   async function ensureSearch() {
     if (searchApi) return searchApi;
     try {
-      searchApi = await import(/* @vite-ignore */ `${base}/pagefind/pagefind.js`);
+      // pagefind 的索引由 `bun run build` 里的 pagefind 生成，sync 时 static/ 里
+      // 还没有它，所以类型里列不出这个路径；运行时它一定在构建产物里。
+      searchApi = await import(/* @vite-ignore */ asset("pagefind/pagefind.js" as AssetPath));
       await searchApi.init();
       return searchApi;
     } catch {
@@ -52,8 +55,9 @@
     }
   }
 
+  /** pagefind 存的是构建后页面里的 URL，本来就已经带上部署 base。 */
   function resultHref(url: string) {
-    return `${base}${url.replace(base, "")}`;
+    return url;
   }
 
   function scrollActiveIntoView() {

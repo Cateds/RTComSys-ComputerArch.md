@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { base } from "$app/paths";
+  import { resolve } from "$app/paths";
   import { onMount } from "svelte";
   import siteConfig from "../../../site.config";
 
@@ -86,7 +86,7 @@
       >
     </button>
 
-    <a class="brand" href={`${base}/`} aria-label={`返回首页：${siteConfig.title}`}>
+    <a class="brand" href={resolve("/")} aria-label={`返回首页：${siteConfig.title}`}>
       <svg class="brand-mark" viewBox="0 0 36 24" aria-hidden="true">
         <path class="mark-rail" d="M1 19.5h34" />
         <path class="mark-trace" d="M4 19.5V9h7v10.5h6V9h7v10.5" />
@@ -100,7 +100,7 @@
     </a>
 
     <nav class="top-nav" aria-label="主导航">
-      <a href={`${base}/`}>首页</a>
+      <a href={resolve("/")}>首页</a>
       {#if siteConfig.repository}
         <a href={siteConfig.repository} target="_blank" rel="noreferrer">GitHub</a>
       {/if}

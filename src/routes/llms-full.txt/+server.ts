@@ -1,5 +1,5 @@
 import siteConfig from "../../../site.config";
-import { getLlmDocuments } from "$lib/content/manifest.server";
+import { getLlmDocuments } from "#lib/content/manifest.server.js";
 
 export const prerender = true;
 

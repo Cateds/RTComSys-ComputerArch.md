@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { loadContent } from "$lib/content/modules";
+  import { loadContent } from "#lib/content/modules.js";
 
   let { source }: { source: string } = $props();
   const loadModule = () => loadContent(source);

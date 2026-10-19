@@ -4,7 +4,7 @@ import {
   getDocumentSource,
   getNavigation,
   getPrerenderEntries,
-} from "$lib/content/manifest.server";
+} from "#lib/content/manifest.server.js";
 
 export const entries = getPrerenderEntries;
 

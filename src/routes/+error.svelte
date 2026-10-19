@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { base } from "$app/paths";
+  import { resolve } from "$app/paths";
   import { page } from "$app/state";
 
   const isNotFound = $derived(page.status === 404);
@@ -32,7 +32,7 @@
   <h1>{heading}</h1>
   <p class="error-detail">{detail}</p>
   <div class="error-actions">
-    <a class="primary-action" href={`${base}/`}>返回首页 <span aria-hidden="true">→</span></a>
+    <a class="primary-action" href={resolve("/")}>返回首页 <span aria-hidden="true">→</span></a>
     <button type="button" onclick={() => window.dispatchEvent(new Event("open-search"))}>
       搜索讲义
     </button>

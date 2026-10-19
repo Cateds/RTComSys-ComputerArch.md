@@ -1,4 +1,4 @@
-import type { Heading } from "$lib/content/types";
+import type { Heading } from "#lib/content/types.js";
 import siteConfig from "../../site.config";
 
 const toc = siteConfig.toc as { minLevel?: number; maxLevel?: number } | undefined;

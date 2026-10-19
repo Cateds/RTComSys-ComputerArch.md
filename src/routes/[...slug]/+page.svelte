@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { base } from "$app/paths";
-  import ContentRenderer from "$lib/components/ContentRenderer.svelte";
+  import { resolve } from "$app/paths";
+  import ContentRenderer from "#lib/components/ContentRenderer.svelte";
   import siteConfig from "../../../site.config";
 
   let { data } = $props();
@@ -48,10 +48,10 @@
       </div>
       <nav class="prev-next" aria-label="前后篇导航">
         {#if data.navigation.previous}
-          <a class="previous" href={`${base}${data.navigation.previous.route}`}><small>上一篇</small><strong>{data.navigation.previous.title}</strong></a>
+          <a class="previous" href={resolve(data.navigation.previous.route)}><small>上一篇</small><strong>{data.navigation.previous.title}</strong></a>
         {:else}<span></span>{/if}
         {#if data.navigation.next}
-          <a class="next" href={`${base}${data.navigation.next.route}`}><small>下一篇</small><strong>{data.navigation.next.title}</strong></a>
+          <a class="next" href={resolve(data.navigation.next.route)}><small>下一篇</small><strong>{data.navigation.next.title}</strong></a>
         {/if}
       </nav>
       <div class="comments-slot" data-giscus-slot aria-hidden="true"></div>

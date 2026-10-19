@@ -1,16 +1,17 @@
 <script lang="ts">
-  import { base } from "$app/paths";
+  import { resolve } from "$app/paths";
   import { page } from "$app/state";
-  import ClientEnhancements from "$lib/components/ClientEnhancements.svelte";
-  import Header from "$lib/components/Header.svelte";
-  import MobileTableOfContents from "$lib/components/MobileTableOfContents.svelte";
-  import SearchModal from "$lib/components/SearchModal.svelte";
-  import Sidebar from "$lib/components/Sidebar.svelte";
-  import TableOfContents from "$lib/components/TableOfContents.svelte";
-  import type { DocumentMeta } from "$lib/content/types";
-  import { createTocTracker, visibleHeadings } from "$lib/toc";
+  import { isCurrent } from "#lib/paths.js";
+  import ClientEnhancements from "#lib/components/ClientEnhancements.svelte";
+  import Header from "#lib/components/Header.svelte";
+  import MobileTableOfContents from "#lib/components/MobileTableOfContents.svelte";
+  import SearchModal from "#lib/components/SearchModal.svelte";
+  import Sidebar from "#lib/components/Sidebar.svelte";
+  import TableOfContents from "#lib/components/TableOfContents.svelte";
+  import type { DocumentMeta } from "#lib/content/types.js";
+  import { createTocTracker, visibleHeadings } from "#lib/toc.js";
   import siteConfig from "../../site.config";
-  import "$lib/styles/global.css";
+  import "#lib/styles/global.css";
 
   let { data, children } = $props();
   let menuOpen = $state(false);
@@ -18,7 +19,7 @@
   let activeHeading = $state("");
   let menuPanel = $state<HTMLElement>();
 
-  const isHome = $derived(page.url.pathname === `${base}/`);
+  const isHome = $derived(isCurrent("/"));
   const isError = $derived(Boolean(page.error));
   const documentMeta = $derived(page.data.document as DocumentMeta | undefined);
   const tocHeadings = $derived(documentMeta ? visibleHeadings(documentMeta.headings) : []);
@@ -154,7 +155,7 @@
       <button type="button" aria-label="关闭课程导航" onclick={() => closeMenu()}>关闭</button>
     </div>
     <nav class="mobile-nav-links" aria-label="主导航">
-      <a href={`${base}/`}>首页</a>
+      <a href={resolve("/")}>首页</a>
       {#if siteConfig.repository}
         <a href={siteConfig.repository} target="_blank" rel="noreferrer">GitHub</a>
       {/if}
