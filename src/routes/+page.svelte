@@ -1,46 +1,107 @@
 <script lang="ts">
   import { base } from "$app/paths";
+  import ContentRenderer from "$lib/components/ContentRenderer.svelte";
+  import type { DocumentMeta } from "$lib/content/types";
   import siteConfig from "../../site.config";
+
+  type HeroAction = { theme?: "brand" | "alt"; text?: string; link?: string };
+  type HeroImage = { src?: string; alt?: string };
+  type Hero = {
+    kicker?: string;
+    name?: string;
+    text?: string;
+    tagline?: string;
+    image?: HeroImage;
+    actions?: HeroAction[];
+  };
+
+  let { data } = $props();
+  const document = $derived(data.document as DocumentMeta | undefined);
+
+  const frontmatter = $derived((document?.frontmatter ?? {}) as { hero?: Hero });
+  const hero = $derived<Hero>(
+    frontmatter.hero ?? {
+      name: siteConfig.titleEn,
+      text: siteConfig.title,
+      tagline: siteConfig.description,
+      actions: [
+        { theme: "brand", text: "开始阅读", link: "/lectures/lec1" },
+        { theme: "alt", text: "GitHub", link: siteConfig.repository },
+        { theme: "alt", text: "作者主页", link: siteConfig.authorUrl },
+      ],
+    },
+  );
+  const actions = $derived(
+    (hero.actions ?? []).filter(
+      (action): action is Required<Pick<HeroAction, "text" | "link">> & HeroAction =>
+        Boolean(action.text && action.link),
+    ),
+  );
+
+  /** Page-relative links get the deploy base and trailing slash; files and absolute URLs stay put. */
+  function resolveLink(link: string) {
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(link)) return link;
+    const path = link.startsWith("/") ? link : `/${link}`;
+    const isFile = /\.[a-z0-9]+$/i.test(path);
+    return `${base}${path.endsWith("/") || isFile ? path : `${path}/`}`;
+  }
+
+  const isExternal = (link: string) => /^(?:https?:)?\/\//i.test(link);
 </script>
 
 <svelte:head>
-  <title>{siteConfig.title}</title>
-  <meta name="description" content={siteConfig.description} />
+  <title>{document?.title ?? siteConfig.title}</title>
+  <meta
+    name="description"
+    content={document?.description ?? hero.tagline ?? siteConfig.description}
+  />
 </svelte:head>
 
-<main class="home-page" id="main-content">
+<main class="home-page" id="main-content" data-pagefind-body>
   <section class="hero">
-    <p class="hero-kicker">RTComSys · Computer Architecture</p>
-    <h1>{siteConfig.titleEn}</h1>
-    <p class="hero-chinese">{siteConfig.title}</p>
-    <p class="hero-tagline">{siteConfig.description}</p>
-    <div class="hero-actions">
-      <a class="primary-action" href={`${base}/lectures/lec1/`}>开始阅读 <span aria-hidden="true">→</span></a>
-      <a href={siteConfig.repository} target="_blank" rel="noreferrer">GitHub</a>
-      <a href={siteConfig.authorUrl} target="_blank" rel="noreferrer">作者主页</a>
-    </div>
-    <div class="hero-index" aria-hidden="true">
-      <span>RT</span>
-      <svg viewBox="0 0 420 170"><path d="M8 129C67 129 70 36 129 36s62 93 121 93 63-93 122-93" /><path d="M8 143h404" /></svg>
-      <small>response / deadline / architecture</small>
-    </div>
+    <p class="hero-kicker">{hero.kicker ?? "RTComSys · Computer Architecture"}</p>
+    {#if hero.name}
+      <h1>{hero.name}</h1>
+    {/if}
+    {#if hero.text}
+      <p class="hero-chinese">{hero.text}</p>
+    {/if}
+    {#if hero.tagline}
+      <p class="hero-tagline">{hero.tagline}</p>
+    {/if}
+    {#if actions.length}
+      <div class="hero-actions">
+        {#each actions as action (action.link)}
+          <a
+            class:primary-action={action.theme === "brand"}
+            href={resolveLink(action.link)}
+            target={isExternal(action.link) ? "_blank" : undefined}
+            rel={isExternal(action.link) ? "noreferrer" : undefined}
+          >
+            {action.text}
+            {#if action.theme === "brand"}<span aria-hidden="true">→</span>{/if}
+          </a>
+        {/each}
+      </div>
+    {/if}
+    {#if hero.image?.src}
+      <img class="hero-image" src={resolveLink(hero.image.src)} alt={hero.image.alt ?? ""} />
+    {:else}
+      <div class="hero-index" aria-hidden="true">
+        <span>RT</span>
+        <svg viewBox="0 0 420 170"
+          ><path d="M8 129C67 129 70 36 129 36s62 93 121 93 63-93 122-93" /><path
+            d="M8 143h404"
+          /></svg
+        >
+        <small>response / deadline / architecture</small>
+      </div>
+    {/if}
   </section>
 
-  <section class="home-notes">
-    <div>
-      <p class="section-label">For readers</p>
-      <h2>关于这份讲义</h2>
-      <p>如果有帮助，欢迎在 GitHub 上为本项目点个 Star。当前正文使用完整课程笔记语料验证数学公式、图片、表格与长文阅读体验。</p>
-    </div>
-    <div>
-      <p class="section-label">For machines</p>
-      <h2>给 LLM / NotebookLM 使用</h2>
-      <p><a href={`${base}/llms.txt`}>llms.txt</a> 是用于发现和索引本站内容的轻量入口；<a href={`${base}/llms-full.txt`}>llms-full.txt</a> 包含按阅读顺序拼接的讲义全文。</p>
-    </div>
-    <div>
-      <p class="section-label">License</p>
-      <h2>开放许可</h2>
-      <p>本作品采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 许可证发布。</p>
-    </div>
-  </section>
+  {#if document}
+    <article class="doc-content home-content">
+      <ContentRenderer source={document.source} />
+    </article>
+  {/if}
 </main>

@@ -18,12 +18,30 @@
 
   function applyTheme(next: "light" | "dark", persist: boolean) {
     const root = document.documentElement;
+    const commit = () => {
+      root.dataset.theme = next;
+      document
+        .querySelector('meta[name="theme-color"]')
+        ?.setAttribute("content", next === "dark" ? "#141716" : "#f7faf8");
+      if (persist) localStorage.setItem("theme", next);
+    };
+
+    const startViewTransition = (
+      document as Document & {
+        startViewTransition?: (callback: () => void) => unknown;
+      }
+    ).startViewTransition;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // A view transition crossfades the whole page, so nothing (code colours,
+    // gradient headings, blurred surfaces) snaps while the palette changes.
+    if (!reduced && typeof startViewTransition === "function") {
+      startViewTransition.call(document, commit);
+      return;
+    }
+
     root.classList.add("theme-transition");
-    root.dataset.theme = next;
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", next === "dark" ? "#141716" : "#f7faf8");
-    if (persist) localStorage.setItem("theme", next);
+    commit();
     window.setTimeout(() => root.classList.remove("theme-transition"), 320);
   }
 

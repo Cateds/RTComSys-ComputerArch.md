@@ -60,6 +60,11 @@ html[data-menu-open],
 html[data-search-open] {
   overflow: hidden;
 }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: ease;
+}
 html.theme-transition,
 html.theme-transition *,
 html.theme-transition *::before,
@@ -251,30 +256,29 @@ button {
   display: none;
 }
 .menu-button svg {
-  position: absolute;
+  grid-area: 1 / 1;
   transition:
     opacity 170ms ease,
     transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .menu-button .open-menu {
   opacity: 1;
-  transform: translate(-50%, -50%) rotate(0deg) scale(1);
+  transform: rotate(0deg) scale(1);
 }
 .menu-button .close-menu {
   opacity: 0;
-  transform: translate(-50%, -50%) rotate(-90deg) scale(0.7);
+  transform: rotate(-90deg) scale(0.7);
 }
 .menu-button[aria-expanded="true"] .open-menu {
   opacity: 0;
-  transform: translate(-50%, -50%) rotate(90deg) scale(0.7);
+  transform: rotate(90deg) scale(0.7);
 }
 .menu-button[aria-expanded="true"] .close-menu {
   opacity: 1;
-  transform: translate(-50%, -50%) rotate(0deg) scale(1);
+  transform: rotate(0deg) scale(1);
 }
 
 .docs-layout {
-  --toc-offset: 0px;
   min-height: 100vh;
   padding-top: var(--header-height);
   display: grid;
@@ -282,8 +286,8 @@ button {
   justify-content: center;
   gap: 54px;
 }
-.docs-layout.has-toc {
-  --toc-offset: var(--mobile-toc-height);
+.document-column {
+  min-width: 0;
 }
 .desktop-sidebar {
   position: sticky;
@@ -361,7 +365,7 @@ button {
 
 .document-main {
   min-width: 0;
-  padding: calc(52px + var(--toc-offset, 0px)) 0 90px;
+  padding: 52px 0 90px;
 }
 .route-page,
 .home-page {
@@ -583,10 +587,82 @@ button {
   background: var(--code-bg) !important;
   font: 13px/1.65 var(--font-mono);
 }
+.code-frame {
+  position: relative;
+  margin: 26px 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--code-bg);
+}
+.code-frame pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none !important;
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 11px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-faint);
+  font: 11px/1.4 var(--font-mono);
+  letter-spacing: 0.03em;
+}
+.code-title {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.code-lang {
+  margin-left: auto;
+  text-transform: lowercase;
+}
+.copy-code {
+  flex: none;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  font: inherit;
+}
+.copy-code[data-copied] {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.code-frame[data-line-numbers] code {
+  counter-reset: line;
+}
+.code-frame[data-line-numbers] .line {
+  counter-increment: line;
+}
+.code-frame[data-line-numbers] .line::before {
+  content: counter(line);
+  display: inline-block;
+  width: 1.6em;
+  margin-right: 1.2em;
+  color: var(--text-faint);
+  text-align: right;
+  user-select: none;
+}
+/* Shiki emits both palettes as custom properties; the theme picks one. */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+html[data-theme="dark"] .shiki,
+html[data-theme="dark"] .shiki span {
+  color: var(--shiki-dark);
+}
 .doc-content pre code {
   font-family: inherit;
 }
-.copy-code {
+.doc-content pre > .copy-code {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -642,9 +718,47 @@ button {
 .page-meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 18px;
   color: var(--text-faint);
   font-size: 11px;
+}
+.edit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.edit-link:hover {
+  color: var(--brand);
+}
+.edit-link svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.3;
+}
+.heading-anchor {
+  margin-left: 10px;
+  color: var(--text-faint);
+  font-weight: 500;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.doc-content :is(h2, h3, h4):hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .heading-anchor {
+    opacity: 0.4;
+  }
 }
 .prev-next {
   display: grid;
@@ -749,6 +863,19 @@ button {
 }
 .hero-actions .primary-action span {
   padding-left: 18px;
+}
+.hero-image {
+  display: block;
+  width: min(100%, 460px);
+  margin: 36px 0 0;
+}
+.home-content {
+  width: min(100% - 42px, 880px);
+  margin: 0 auto;
+  padding-bottom: 110px;
+}
+.home-content > :first-child {
+  margin-top: 0;
 }
 .hero-index {
   position: absolute;
@@ -940,6 +1067,7 @@ button {
 }
 .mobile-nav-backdrop {
   inset: var(--header-height) 0 0;
+  overflow: hidden;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -960,7 +1088,7 @@ button {
   height: 100%;
   border-right: 1px solid var(--border);
   background: var(--surface);
-  box-shadow: 20px 0 60px rgb(8 20 15 / 22%);
+  box-shadow: 20px 0 40px rgb(8 20 15 / 18%);
   transform: translateX(-16px);
   transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
   overflow: auto;
@@ -1101,25 +1229,20 @@ button {
   }
 
   .page-toc-bar {
-    position: fixed;
+    position: sticky;
     z-index: 44;
     top: var(--header-height);
-    right: 0;
-    left: 0;
     display: block;
     height: var(--mobile-toc-height);
     border-bottom: 1px solid var(--border);
     background: var(--surface-glass);
     backdrop-filter: blur(16px) saturate(140%);
   }
-  .page-toc-bar details {
-    height: 100%;
-  }
   .page-toc-bar summary {
     display: flex;
     align-items: center;
     gap: 12px;
-    height: 100%;
+    height: var(--mobile-toc-height);
     padding: 0 20px;
     color: var(--text);
     font-size: 12px;
@@ -1165,7 +1288,6 @@ button {
     padding: 8px 12px 10px;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
-    box-shadow: 0 18px 40px rgb(8 20 15 / 14%);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -1231,7 +1353,7 @@ button {
     padding-right: 0;
   }
   .document-main {
-    padding: calc(30px + var(--toc-offset, 0px)) 21px 72px;
+    padding: 30px 21px 72px;
   }
   .doc-content {
     font-size: 15px;
@@ -1319,7 +1441,7 @@ button {
   .site-header,
   .desktop-sidebar,
   .desktop-toc,
-  .mobile-toc,
+  .page-toc-bar,
   .doc-footer {
     display: none !important;
   }

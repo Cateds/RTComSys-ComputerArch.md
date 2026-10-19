@@ -107,20 +107,21 @@
 {:else if isHome}
   {@render children()}
 {:else}
-  {#if tocHeadings.length}
-    <MobileTableOfContents
-      headings={tocHeadings}
-      title={documentMeta?.title ?? ""}
-      active={activeHeading}
-      onselect={(id) => (activeHeading = id)}
-    />
-  {/if}
-
-  <div class="docs-layout" class:has-toc={tocHeadings.length > 0}>
+  <div class="docs-layout">
     <aside class="desktop-sidebar" data-pagefind-ignore>
       <Sidebar items={data.sidebar} />
     </aside>
-    <main class="document-main" id="main-content">{@render children()}</main>
+    <div class="document-column">
+      {#if tocHeadings.length}
+        <MobileTableOfContents
+          headings={tocHeadings}
+          title={documentMeta?.title ?? ""}
+          active={activeHeading}
+          onselect={(id) => (activeHeading = id)}
+        />
+      {/if}
+      <main class="document-main" id="main-content">{@render children()}</main>
+    </div>
     <aside class="desktop-toc" data-pagefind-ignore data-toc-scroll>
       <TableOfContents
         headings={tocHeadings}
