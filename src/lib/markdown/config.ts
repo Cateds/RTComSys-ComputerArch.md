@@ -1,5 +1,4 @@
 import rehypeSlug from "rehype-slug";
-import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { codeToHtml } from "shiki";
 import { remarkAlerts, remarkExplicitHeadingIds } from "./directives";
@@ -74,9 +73,14 @@ async function highlight(code: string, lang = "text", meta = "") {
   return `<div ${attributes}><div class="code-head">${head}</div>${escapeBraces(inner)}</div>`;
 }
 
+/**
+ * mdsvex bundles a legacy `remark-parse` and brings GFM itself (tables,
+ * strikethrough, task lists), so there is no `remark-gfm` in the list — and no
+ * way past `remark-math@3` either: newer versions only register micromark
+ * extensions, which that parser never reads. `pipeline.test.ts` covers both.
+ */
 export const markdownPlugins = {
   remarkPlugins: [
-    remarkGfm,
     remarkAlerts,
     remarkMath,
     remarkMathJax,
