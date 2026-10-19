@@ -18,10 +18,7 @@ function optimizedImages() {
   try {
     const { mtimeMs } = statSync(manifestFile);
     if (cachedImages?.modified === mtimeMs) return cachedImages.images;
-    const images = JSON.parse(readFileSync(manifestFile, "utf8")) as Record<
-      string,
-      OptimizedImage
-    >;
+    const images = JSON.parse(readFileSync(manifestFile, "utf8")) as Record<string, OptimizedImage>;
     cachedImages = { modified: mtimeMs, images };
     return images;
   } catch {

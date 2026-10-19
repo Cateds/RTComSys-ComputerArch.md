@@ -59,14 +59,14 @@ function isDirectory(target: string) {
 function collectReferences(): Set<string> {
   const references = new Set<string>();
   for (const file of globSync(`${contentDir}/**/*.{md,svx}`)) {
-    const source = file.slice(contentDir.length + 1).split(path.sep).join("/");
+    const source = file
+      .slice(contentDir.length + 1)
+      .split(path.sep)
+      .join("/");
     const directory = path.posix.dirname(source);
     const text = readFileSync(file, "utf8");
     const add = (raw: string) => {
-      const url = raw
-        .trim()
-        .replace(/^<|>$/g, "")
-        .split(/[?#]/)[0];
+      const url = raw.trim().replace(/^<|>$/g, "").split(/[?#]/)[0];
       if (!url || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) return;
       const resolved = url.startsWith("/")
         ? url
@@ -145,9 +145,7 @@ async function runSync(): Promise<ImageManifest> {
         if (!fresh) converted += 1;
       } catch (error) {
         skipped += 1;
-        console.warn(
-          `[images] ${url} 跳过：${error instanceof Error ? error.message : error}`,
-        );
+        console.warn(`[images] ${url} 跳过：${error instanceof Error ? error.message : error}`);
       }
     }
   }
