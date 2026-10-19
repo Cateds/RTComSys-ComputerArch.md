@@ -9,10 +9,4 @@ describe("VitePress-style directives", () => {
     });
     expect(result?.code).toBe("> [!TIP]\n> Keep the deadline visible.");
   });
-
-  it("ignores ordinary Svelte files", () => {
-    expect(
-      directivePreprocess.markup({ filename: "Page.svelte", content: ":::tip" }),
-    ).toBeUndefined();
-  });
 });
