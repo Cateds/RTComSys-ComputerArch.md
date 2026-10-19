@@ -31,6 +31,10 @@
   --border-strong: #aebcb6;
   --divider: #e3eae6;
   --code-bg: #eef3f0;
+  /* Title sheen: the family’s flowing gradient, but in a low-chroma green so
+     the display title stays calm on the light canvas. */
+  --title-deep: #2f5a4a;
+  --title-bright: #67917e;
   --header-height: 64px;
   --mobile-toc-height: 0px;
   --sidebar-width: 282px;
@@ -65,6 +69,8 @@
   --border-strong: #3c4a45;
   --divider: #1e2623;
   --code-bg: #151b18;
+  --title-deep: #6fa88f;
+  --title-bright: #9cc5b2;
 }
 
 * {
@@ -1063,9 +1069,9 @@ html[data-theme="dark"] .shiki span {
     background-image: linear-gradient(
       120deg,
       var(--text) 0%,
-      var(--brand-deep) 26%,
-      var(--brand-bright) 46%,
-      var(--brand) 62%,
+      var(--title-deep) 26%,
+      var(--title-bright) 48%,
+      var(--title-deep) 70%,
       var(--text) 100%
     );
     background-size: 200% auto;
