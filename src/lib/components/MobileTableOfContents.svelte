@@ -70,7 +70,11 @@
     <div class="page-toc-dropdown">
       <ul>
         {#each headings as heading}
-          <li class:active={active === heading.id} style={`--toc-depth:${heading.depth - 2}`}>
+          <li
+            class:active={active === heading.id}
+            data-depth={heading.depth}
+            style={`--toc-depth:${heading.depth - 2}`}
+          >
             <a
               href={`#${heading.id}`}
               aria-current={active === heading.id ? "true" : undefined}

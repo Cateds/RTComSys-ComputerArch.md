@@ -1,6 +1,12 @@
 import type { Heading } from "$lib/content/types";
+import siteConfig from "../../site.config";
 
-export const tocLevels = { min: 2, max: 4 } as const;
+const toc = siteConfig.toc as { minLevel?: number; maxLevel?: number } | undefined;
+
+export const tocLevels = {
+  min: toc?.minLevel ?? 2,
+  max: toc?.maxLevel ?? 4,
+} as const;
 
 /** Headings that appear in the table of contents, on every viewport. */
 export function visibleHeadings(headings: Heading[]) {

@@ -28,6 +28,14 @@ export const siteConfig = {
       items: ["lectures/lec1", "lectures/lec11"],
     },
   ] satisfies SidebarItem[],
+  /**
+   * 本页目录（右侧栏 + 移动端目录条）收录的标题层级。
+   * 2 = `##`，3 = `###`，4 = `####`；`h1` 是页面标题、不进目录。
+   */
+  toc: {
+    minLevel: 2,
+    maxLevel: 4,
+  },
   giscus: false as
     | false
     | {

@@ -42,6 +42,7 @@
       {#each headings as heading}
         <li
           data-toc-id={heading.id}
+          data-depth={heading.depth}
           class:active={active === heading.id}
           style={`--toc-depth:${heading.depth - 2}`}
         >

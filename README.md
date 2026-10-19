@@ -27,7 +27,9 @@ content/
 └── papers/
 ```
 
-The first H1 supplies the page title when frontmatter does not define one. Navigation is configured in `site.config.ts` and supports explicit items, nested groups, and generated directories.
+The first H1 supplies the page title when frontmatter does not define one. Navigation is configured in `site.config.ts` and supports explicit items, nested groups, and generated directories. The same file sets which heading levels appear in the table of contents (`toc.minLevel` / `toc.maxLevel`, defaulting to `2`–`4`).
+
+Editing or adding files under `content/` refreshes the navigation, search and table of contents in the running dev server; no restart is needed.
 
 Supported Markdown includes GFM tables, `$...$` and `$$...$$` mathematics, Mermaid fences, explicit heading IDs, raw HTML, GitHub alerts such as `> [!TIP]`, and `:::tip` containers.
 
