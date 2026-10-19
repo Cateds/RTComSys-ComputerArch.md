@@ -65,8 +65,8 @@ async function highlight(code: string, lang = "text", meta = "") {
     .join(" ");
 
   const head = [
-    title ? `<span class="code-title">${escapeText(title)}</span>` : "",
     `<span class="code-lang">${escapeText(language)}</span>`,
+    title ? `<span class="code-title">${escapeText(title)}</span>` : "",
   ]
     .filter(Boolean)
     .join("");

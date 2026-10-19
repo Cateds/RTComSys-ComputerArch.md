@@ -753,6 +753,7 @@ button {
   letter-spacing: 0.03em;
 }
 .code-title {
+  min-width: 0;
   overflow: hidden;
   color: var(--text);
   font-weight: 600;
@@ -760,7 +761,7 @@ button {
   white-space: nowrap;
 }
 .code-lang {
-  margin-left: auto;
+  flex: none;
   padding: 1px 6px;
   border: 1px solid var(--border);
   border-radius: var(--r-xs);
@@ -769,6 +770,7 @@ button {
 }
 .copy-code {
   flex: none;
+  margin-left: auto;
   padding: 2px 7px;
   border: 1px solid var(--border);
   border-radius: var(--r-xs);
