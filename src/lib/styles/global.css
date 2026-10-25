@@ -601,6 +601,11 @@ button {
   font-size: clamp(32px, 4vw, 44px);
   letter-spacing: -0.025em;
 }
+/* The page header renders the title above the article, so the markdown H1 is
+   hidden to avoid a second copy. */
+.doc-content.has-page-head > h1:first-of-type {
+  display: none;
+}
 /* Section rules: a rail with a node at the left and the section index at the right. */
 .doc-content h2 {
   position: relative;
@@ -1424,19 +1429,20 @@ html[data-theme="dark"] .shiki span {
 .mobile-nav-backdrop {
   z-index: 90;
   inset: var(--header-height) 0 0;
+  width: 100vw;
   overflow: hidden;
-  opacity: 0;
+  background: transparent;
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity 200ms ease,
+    background-color 200ms ease,
     visibility 0s linear 200ms;
 }
 .mobile-nav-backdrop.open {
-  opacity: 1;
+  background: rgb(8 15 13 / 46%);
   visibility: visible;
   pointer-events: auto;
-  transition: opacity 200ms ease;
+  transition: background-color 200ms ease;
 }
 .mobile-nav-panel {
   display: flex;
@@ -1810,12 +1816,18 @@ html[data-theme="dark"] .shiki span {
     z-index: 2;
     top: 0;
     display: flex;
+    flex: none;
     justify-content: space-between;
     align-items: center;
     height: var(--header-height);
+    min-height: var(--header-height);
     padding: 0 20px;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
+  }
+  .mobile-nav-links,
+  .course-sidebar.mobile {
+    flex: none;
   }
   .mobile-nav-heading strong {
     font: 600 16px/1 var(--font-serif);

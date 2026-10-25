@@ -46,9 +46,9 @@ function buildDocuments() {
       route: sourceToRoute(source),
       title: deriveTitle(source, parsed.frontmatter, parsed.headings),
       description:
-        typeof parsed.frontmatter.description === "string"
-          ? parsed.frontmatter.description
-          : undefined,
+        typeof parsed.frontmatter.description === "string" && parsed.frontmatter.description.trim()
+          ? parsed.frontmatter.description.trim()
+          : parsed.excerpt,
       headings: parsed.headings,
       wordCount,
       readTime: Math.max(1, Math.ceil(wordCount / 275)),
@@ -102,6 +102,8 @@ function resolveDocumentTarget(document: InternalDocument, target: string) {
 function validateReferences(documents: InternalDocument[], routes: Map<string, InternalDocument>) {
   const errors: string[] = [];
   const generatedFiles = new Set(["llms.txt", "llms-full.txt"]);
+  // Routes served outside the content manifest but still valid link targets.
+  const nonContentRoutes = new Set(["/rss/", "/rss.xml"]);
   for (const document of documents) {
     for (const target of document.images) {
       if (/^(?:[a-z]+:|\/\/|data:)/i.test(target)) continue;
@@ -113,7 +115,9 @@ function validateReferences(documents: InternalDocument[], routes: Map<string, I
 
     for (const target of document.links) {
       if (/^(?:[a-z]+:|\/\/|mailto:|tel:)/i.test(target)) continue;
-      if (generatedFiles.has(stripTarget(target).replace(/^\.\//, ""))) continue;
+      const targetPath = stripTarget(target);
+      if (generatedFiles.has(targetPath.replace(/^\.\//, ""))) continue;
+      if (nonContentRoutes.has(targetPath)) continue;
       const resolved = resolveDocumentTarget(document, target);
       const destination = routes.get(resolved.route);
       if (!destination) {
@@ -239,4 +243,16 @@ export function getLlmDocuments() {
     description: document.description,
     body: document.body,
   }));
+}
+
+/** Feed entries follow the sidebar order and omit the home page. */
+export function getFeedDocuments() {
+  return readingOrder
+    .filter((document) => document.route !== "/")
+    .map(({ route, title, description, lastUpdated }) => ({
+      route,
+      title,
+      description,
+      lastUpdated,
+    }));
 }

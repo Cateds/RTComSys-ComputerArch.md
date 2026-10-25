@@ -37,6 +37,19 @@ describe("document metadata", () => {
     expect(deriveTitle("note.md", {}, parsed.headings)).toBe("Heading");
   });
 
+  it("derives an excerpt from the first normal paragraph", () => {
+    const parsed = parseDocument(
+      "> a quote\n\n# Heading\n\nFirst **real** paragraph.\n\nSecond paragraph.",
+    );
+    expect(parsed.excerpt).toBe("First real paragraph.");
+  });
+
+  it("truncates long excerpts", () => {
+    const parsed = parseDocument("字".repeat(200));
+    expect(parsed.excerpt?.endsWith("…")).toBe(true);
+    expect(Array.from(parsed.excerpt ?? "")).toHaveLength(161);
+  });
+
   it("counts mixed Chinese and Latin reading units", () => {
     expect(countReadingUnits("实时 system architecture 2026")).toBe(5);
   });

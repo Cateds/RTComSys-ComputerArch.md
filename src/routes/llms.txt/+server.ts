@@ -4,8 +4,10 @@ import { getLlmDocuments } from "#lib/content/manifest.server.js";
 export const prerender = true;
 
 export function GET() {
-  const origin = `https://cateds.github.io${siteConfig.productionBase.replace(/\/$/, "")}`;
+  const origin = `${siteConfig.productionOrigin}${siteConfig.productionBase.replace(/\/$/, "")}`;
   const pages = getLlmDocuments();
+  const notes = pages.filter((page) => !page.route.startsWith("/skills/"));
+  const skills = pages.filter((page) => page.route.startsWith("/skills/"));
   const output = [
     `# ${siteConfig.title}`,
     "",
@@ -15,9 +17,19 @@ export function GET() {
     "",
     "## Course notes",
     "",
-    ...pages.flatMap((page) => [
+    ...notes.flatMap((page) => [
       `- [${page.title}](${origin}${page.route})${page.description ? `: ${page.description}` : ""}`,
     ]),
+    ...(skills.length
+      ? [
+          "",
+          "## Agent skills",
+          "",
+          ...skills.flatMap((page) => [
+            `- [${page.title}](${origin}${page.route})${page.description ? `: ${page.description}` : ""}`,
+          ]),
+        ]
+      : []),
     "",
   ].join("\n");
 

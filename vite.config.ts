@@ -6,6 +6,7 @@ import { defineConfig, type Plugin } from "vite";
 import { directivePreprocess } from "./src/lib/markdown/directive-preprocess";
 import { markdownPlugins } from "./src/lib/markdown/config";
 import { syncAssets } from "./scripts/optimize-images";
+import { packSkills } from "./scripts/pack-skills";
 
 const productionBase = "/RTComSys-ComputerArch.md";
 const isPagesBuild = process.env.DEPLOY_TARGET === "github-pages";
@@ -81,6 +82,56 @@ function watchContent(): Plugin {
   };
 }
 
+/**
+ * `skills/<name>/` is the source of truth; the zip under `static/skills/` is
+ * regenerated whenever a skill changes. The skills manifest is invalidated too,
+ * so the install card picks up new files without restarting the dev server.
+ */
+function packageSkills(): Plugin {
+  return {
+    name: "rtcomsys:package-skills",
+    buildStart() {
+      packSkills();
+    },
+  };
+}
+
+function watchSkills(): Plugin {
+  return {
+    name: "rtcomsys:watch-skills",
+    apply: "serve",
+    configureServer(server) {
+      const marker = `${path.sep}src${path.sep}lib${path.sep}skills${path.sep}`;
+      const skillsDir = `${path.resolve("skills")}${path.sep}`;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const onSkillChange = (file: string) => {
+        if (!file.startsWith(skillsDir)) return;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          try {
+            packSkills();
+            for (const environment of Object.values(server.environments)) {
+              for (const module of environment.moduleGraph.idToModuleMap.values()) {
+                if (module.id?.includes(marker)) {
+                  environment.moduleGraph.invalidateModule(module);
+                }
+              }
+            }
+            server.ws.send({ type: "full-reload" });
+          } catch (error) {
+            server.config.logger.error(
+              `[skills] 打包失败：${error instanceof Error ? error.message : error}`,
+            );
+          }
+        }, 120);
+      };
+      for (const event of ["change", "add", "unlink"] as const) {
+        server.watcher.on(event, onSkillChange);
+      }
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
     sveltekit({
@@ -106,6 +157,8 @@ export default defineConfig({
       },
     }),
     watchContent(),
+    watchSkills(),
+    packageSkills(),
     optimizeImages(),
   ],
   server: {

@@ -2,10 +2,13 @@ node_modules/
 .svelte-kit/
 build/
 static/**/*.assets/
+static/skills/
 .temp/
 test-results/
 playwright-report/
 .DS_Store
+__pycache__/
+*.py[cod]
 *.timestamp-*.mjs
 *.example
 .openchamber/

@@ -97,6 +97,15 @@
 
 <a class="skip-link" href="#main-content">跳到正文</a>
 
+<svelte:head>
+  <link
+    rel="alternate"
+    type="application/rss+xml"
+    title={`${siteConfig.title} · RSS`}
+    href={resolve("/rss.xml")}
+  />
+</svelte:head>
+
 <Header
   open={menuOpen}
   onMenu={() => (menuOpen ? closeMenu(false) : openMenu())}

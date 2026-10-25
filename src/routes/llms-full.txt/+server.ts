@@ -15,7 +15,9 @@ export function GET() {
       "",
       `<!-- Source: ${page.route} -->`,
       "",
-      page.body.trim(),
+      `# ${page.title}`,
+      "",
+      page.body.replace(/^\s*#\s+[^\n]*(?:\r?\n)+/, "").trim(),
       "",
     ]),
   ].join("\n");

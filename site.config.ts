@@ -16,6 +16,7 @@ export const siteConfig = {
     "Lecture notes for Real-Time Computing System with Computer Architecture (RTComSys-ComputerArch) course @ 2026-2027 Autumn, Glasgow College, UESTC.",
   repository: "https://github.com/Cateds/RTComSys-ComputerArch.md",
   authorUrl: "https://cateds.github.io/",
+  productionOrigin: "https://cateds.github.io",
   productionBase: "/RTComSys-ComputerArch.md/",
   /** `:path` is replaced with the file's location inside `content/`. */
   editLink: {
@@ -25,7 +26,32 @@ export const siteConfig = {
   sidebar: [
     {
       text: "Contents",
-      items: ["lectures/lec1", "lectures/lec11"],
+      items: [
+        "lectures/lec1",
+        "lectures/lec2",
+        "lectures/lec3",
+        "lectures/lec4",
+        "lectures/lec5",
+        "lectures/lec6",
+        "lectures/lec7",
+        "lectures/lec8",
+        "lectures/lec9",
+        "lectures/lec10",
+        "lectures/lec11",
+        "lectures/lec12",
+        "lectures/lec13",
+        "lectures/lec14",
+        "lectures/lec15",
+        "lectures/lec16",
+        "lectures/lec17",
+        "lectures/lec18",
+        "lectures/lec19",
+        "lectures/lec20",
+      ],
+    },
+    {
+      text: "Agent Skills",
+      autogenerate: { directory: "skills" },
     },
   ] satisfies SidebarItem[],
   /**

@@ -41,13 +41,29 @@ export function parseDocument(source: string) {
   visit(tree, "link", (node) => links.push(node.url));
   visit(tree, "image", (node) => images.push(node.url));
 
+  // The first normal paragraph is a useful fallback for pages that only carry
+  // a title in frontmatter. Blockquotes are skipped so a handout quote or an
+  // alert does not become the page description.
+  let excerpt: string | undefined;
+  visit(tree, "paragraph", (node, _index, parent) => {
+    if (excerpt || parent?.type === "blockquote") return;
+    const text = toString(node).replace(/\s+/g, " ").trim();
+    if (text) excerpt = text;
+  });
+
   return {
     body: parsed.content,
     frontmatter: parsed.data as Record<string, unknown>,
     headings,
     links,
     images,
+    excerpt: excerpt ? truncateText(excerpt, 160) : undefined,
   };
+}
+
+function truncateText(text: string, max: number) {
+  const characters = Array.from(text);
+  return characters.length > max ? `${characters.slice(0, max).join("")}…` : text;
 }
 
 export function deriveTitle(

@@ -4,7 +4,7 @@ import { getLlmDocuments } from "#lib/content/manifest.server.js";
 export const prerender = true;
 
 export function GET() {
-  const origin = `https://cateds.github.io${siteConfig.productionBase.replace(/\/$/, "")}`;
+  const origin = `${siteConfig.productionOrigin}${siteConfig.productionBase.replace(/\/$/, "")}`;
   const routes = ["/", ...getLlmDocuments().map((document) => document.route)];
   const urls = [...new Set(routes)]
     .map((route) => `  <url><loc>${origin}${route}</loc></url>`)
