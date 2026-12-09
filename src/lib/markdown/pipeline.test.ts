@@ -40,4 +40,9 @@ describe("markdown pipeline", () => {
     expect(code).toContain("mjx-container");
     expect(code).not.toContain("$x^2$");
   });
+
+  it("keeps MathJax ids stable across compiles", { timeout: 30_000 }, async () => {
+    const markdown = "行内 $x^2$ 结束。\n\n$$\nE = mc^2\n$$\n";
+    expect(await render(markdown)).toBe(await render(markdown));
+  });
 });

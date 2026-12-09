@@ -1,10 +1,10 @@
 import rehypeSlug from "rehype-slug";
 import remarkMath from "remark-math";
 import { codeToHtml } from "shiki";
-import { remarkAlerts, remarkExplicitHeadingIds } from "./directives";
-import { remarkMathJax } from "./mathjax";
-import { remarkMermaid } from "./mermaid";
-import { remarkRewriteLinks } from "./links";
+import { remarkAlerts, remarkExplicitHeadingIds } from "./directives.ts";
+import { remarkMathJax } from "./mathjax.ts";
+import { remarkMermaid } from "./mermaid.ts";
+import { remarkRewriteLinks } from "./links.ts";
 
 const shikiOptions = {
   themes: { light: "github-light", dark: "github-dark" },

@@ -3,10 +3,11 @@ import { sveltekit } from "@sveltejs/kit/vite";
 import { mdsvex } from "mdsvex";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
-import { directivePreprocess } from "./src/lib/markdown/directive-preprocess";
-import { markdownPlugins } from "./src/lib/markdown/config";
-import { syncAssets } from "./scripts/optimize-images";
-import { packSkills } from "./scripts/pack-skills";
+import { directivePreprocess } from "./src/lib/markdown/directive-preprocess.ts";
+import { markdownPlugins } from "./src/lib/markdown/config.ts";
+import { moduleScriptPreprocess } from "./src/lib/markdown/module-script.ts";
+import { syncAssets } from "./scripts/optimize-images.ts";
+import { packSkills } from "./scripts/pack-skills.ts";
 
 const productionBase = "/RTComSys-ComputerArch.md";
 const isPagesBuild = process.env.DEPLOY_TARGET === "github-pages";
@@ -142,6 +143,7 @@ export default defineConfig({
           extensions: [".svx", ".md"],
           ...markdownPlugins,
         } as any),
+        moduleScriptPreprocess,
       ],
       compilerOptions: {
         runes: ({ filename }) =>
