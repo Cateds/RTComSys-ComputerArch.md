@@ -69,7 +69,7 @@ description: Overview of an Operating System
 
 ## 操作系统组件
 
-前面提到的「资源管理」落到实处，就是操作系统内部的这几个组件：
+前面提到的资源管理就是操作系统内部的这几个组件：
 
 ### 进程管理
 
