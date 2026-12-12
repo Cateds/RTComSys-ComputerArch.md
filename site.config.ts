@@ -36,7 +36,7 @@ export const siteConfig = {
         "lectures/lec7",
         "lectures/lec8",
         "lectures/lec9",
-        // "lectures/lec10",
+        "lectures/lec10",
         // "lectures/lec11",
         // "lectures/lec12",
         // "lectures/lec13",
