@@ -89,7 +89,7 @@ description: Computer Interconnection
 - 总线宽度 (Bus Width)
   - 地址 (Address)
   - 数据 (Data)
-- 时机 (Timing)
+- 时序 (Timing)
   - **同步 (Synchronous)**
   - **异步 (Asynchronous)**
 - **仲裁 (Arbitration)** 方式
