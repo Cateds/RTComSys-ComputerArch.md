@@ -12,6 +12,7 @@
     "build": "bun run build:app && pagefind --site build",
     "build:pages": "DEPLOY_TARGET=github-pages bun run build && bun run verify:subpath",
     "preview": "bun run build && sirv build --single --port 4173",
+    "export-pdf": "bun run scripts/export-pdf.ts",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "test": "vitest run",

@@ -5,6 +5,7 @@ static/**/*.assets/
 static/skills/
 .temp/
 test-results/
+pdf-output/
 playwright-report/
 .DS_Store
 __pycache__/
