@@ -50,7 +50,26 @@ export const siteConfig = {
       ],
     },
     {
-      text: "Agent Skills",
+      text: "Tutorials",
+      items: [
+        "tutorials/tutorial1",
+        "tutorials/tutorial2",
+        "tutorials/tutorial3",
+        "tutorials/tutorial4",
+      ],
+    },
+    {
+      text: "Papers",
+      items: [
+        "papers/stats",
+        "papers/2022",
+        "papers/2023",
+        "papers/2024",
+        "papers/2025",
+      ],
+    },
+    {
+      text: "Skills",
       autogenerate: { directory: "skills" },
     },
   ] satisfies SidebarItem[],
