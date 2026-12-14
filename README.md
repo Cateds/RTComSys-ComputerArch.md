@@ -8,6 +8,8 @@
 
 **在线阅读 (GitHub Pages):** [https://cateds.github.io/RTComSys-ComputerArch.md/](https://cateds.github.io/RTComSys-ComputerArch.md/)
 
+**PDF 下载 (GitHub Releases):** [https://github.com/Cateds/RTComSys-ComputerArch.md/releases](https://github.com/Cateds/RTComSys-ComputerArch.md/releases)
+
 如果有帮助的话，欢迎在 GitHub 上给本项目点个 Star ⭐️
 
 如果能开一个 Pull Request 来补充内容就更好了。
