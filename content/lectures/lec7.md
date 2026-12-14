@@ -9,7 +9,7 @@ description: Interconnection and Communication
 
 ![on-chip vs peripheral communications](lec7.assets/image.png)
 
-**串行传输 (Serial Transmission)** 把数据逐位发送；**并行传输 (Parallel Transmission)** 在同一时钟下通过多条并行通道同时发送多个位。串行传输使用的线更少，并行传输一次传输的位数更多。
+**串行传输 (Serial Transmission)** 把数据逐位发送，每位对应一个时钟节拍，通常每次以 8 位数据配起始位 `0` 和停止位 `1` 成帧传输；**并行传输 (Parallel Transmission)** 在同一时钟下通过多条并行通道同时发送多个位。串行传输使用的线更少，并行传输一次传输的位数更多。
 
 ![serial vs parallel transmission](lec7.assets/image-1.png)
 
@@ -57,7 +57,7 @@ QPI 端口由 84 条独立链路组成。每条数据通路是一对导线，每
 链路层在 Flit 级别上完成两个关键功能：
 
 - 流量控制：防止发送方发送过快，压垮接收方的缓冲区。
-- 错误控制：一个包包含72位消息和8位 **循环冗余校验 (Cyclic Redundancy Check, CRC)**，用于检测并恢复比特错误，使更高层不必处理比特错误。
+- 错误控制：一个 Flit 包含 72 位消息和 8 位 **循环冗余校验 (Cyclic Redundancy Check, CRC)**，用于检测并恢复比特错误，使更高层不必处理比特错误。
 
 ### 路由层与协议层
 

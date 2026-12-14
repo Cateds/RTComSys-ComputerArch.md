@@ -75,7 +75,7 @@ description: Computer Interconnection
 
 - **局部总线 (Local Bus)**：连接 CPU、缓存
 - **系统总线 (System Bus)**：连接主存、缓存
-- **扩展总线 (Expansion Bus)**：连接 I/O 模块和主存
+- **扩展总线 (Expansion Bus)**：连接各类外设 I/O 模块，再经扩展总线接口接入系统总线与主存
 
 ![traditional bus architecture](lec6.assets/image-3.png)
 

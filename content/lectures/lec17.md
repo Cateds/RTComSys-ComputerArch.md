@@ -74,9 +74,9 @@ $$
 
 **异构多核 (Heterogeneous Multicore)** 指在同一芯片上集成多种不同类型的计算核心，以匹配不同任务的架构特征：
 
-- **标量处理 (CPU)**：擅长复杂控制逻辑、决策与顺序执行。
-- **向量处理 (GPU / DSP)**：支持数千级并行线程，擅长高吞吐的向量/矩阵运算、卷积及图像视频处理。
-- **自适应硬件 (FPGA)**：提供灵活并行计算、低延迟定制流水线、快速片上存储及可编程 I/O，擅长延迟敏感任务、传感器融合与不规则数据处理。
+- **标量处理 (CPU)**：擅长顺序处理与复杂控制决策，但受限于内存带宽，且流水线与 I/O 接口固定。
+- **向量处理 (GPU / DSP / AI Engine)**：面向特定领域的大规模并行计算，计算效率高，但 I/O 与内存带宽同样相对固定。
+- **自适应硬件 (FPGA)**：提供灵活并行计算、快速局部存储与可定制 I/O，擅长延迟敏感任务、传感器融合与不规则数据处理。
 
 ![types of compute architecture](lec17.assets/image-9.png)
 
@@ -84,7 +84,7 @@ $$
 
 ![heterogeneous multicore chip elements](lec17.assets/image-10.png)
 
-### 异构系统架构 (HSA)
+### 异构系统架构
 
 为解决 CPU、GPU 与 FPGA 混合编程中的协同与一致性难题，**异构系统架构 (Heterogeneous System Architecture, HSA)** 提出了以下关键特性：
 
@@ -92,7 +92,15 @@ $$
 - 采用一致性内存策略，确保 CPU 与 GPU 缓存始终看到一致的最新数据视图。
 - 提供统一编程接口，使开发者能够在同一程序中协同发挥 CPU 的串行能力、GPU 的大规模并行能力以及 FPGA 的专用硬件加速能力。
 
-工业界典型代表包括：NVIDIA 的 CPU–GPU 异构 SoC（如集成多组 Cortex-A78、GPU、DLA 与视频编解码引擎）、Texas Instruments 的 CPU–DSP 异构 SoC（Cortex-A15 与多核 DSP 协同），以及 AMD Xilinx 的 Zynq / Zynq UltraScale+ MPSoC / RFSoC / Versal 自适应 SoC 平台（结合 Arm 处理器系统、可编程逻辑、DSP/AI 引擎及高速外设）。
+将 CPU/GPU 的 **软件可编程性 (Software Programmability)** 与 FPGA 的 **硬件可编程性 (Hardware Programmability)** 结合，能够在系统性能、灵活性与可扩展性三个维度之间取得更优平衡。工业界典型异构多核 SoC 方案包括：
+
+- **NVIDIA CPU–GPU 异构 SoC**：集成多组 4 核 Arm Cortex-A78 集群（各配 2 MB L3）、GPU 图形处理集群 (GPC)、深度学习加速器 (DLA)、可编程视觉加速器 (PVA)、HDR ISP、视频编解码引擎以及锁步 Cortex-R52 安全核。
+- **Texas Instruments CPU–DSP 异构 SoC**：将 4 核 Arm Cortex-A15（1.4 GHz）与 8 核 DSP（1.2 GHz）通过多核导航器 (Multicore Navigator)、包 DMA、队列管理器以及安全/网络协处理器紧密集成。
+- **AMD Xilinx 自适应 SoC 平台**：
+  - **Zynq 7000 SoC**：面向成本优化，单/双核 Cortex-A9 + 28 nm 可编程逻辑 + 最高 12.5G 收发器。
+  - **Zynq UltraScale+ MPSoC**：双/四核 Cortex-A53 + 双核 Cortex-R5F + 16 nm FinFET+ 可编程逻辑 + Mali-400MP2 GPU + H.264/H.265 视频编解码（支持 4K 60fps），并配有功耗、安全与功能安全管理单元。
+  - **Zynq UltraScale+ RFSoC**：在四核 Cortex-A53 + 双核 Cortex-R5F + 680K–930K 逻辑单元与 3168–4272 个 DSP Slice 基础上，片上直接集成多通道高速 RF-ADC、RF-DAC 与 SD-FEC，面向单芯片自适应无线电平台。
+  - **Versal Adaptive SoC**：双核 Cortex-A72 + 双核 Cortex-R5F + 7 nm 可编程逻辑 + DSP 与 AI 引擎 + 可编程片上网络 (NoC)。
 
 ## 硬件可编程性：FPGA
 

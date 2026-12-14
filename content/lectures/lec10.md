@@ -1,6 +1,6 @@
 ---
-title: Lec.10 输入/输出
-description: Input/Output
+title: Lec.10 输入与输出组织
+description: Input and Output Organisation
 ---
 
 ## I/O 模块与外部设备

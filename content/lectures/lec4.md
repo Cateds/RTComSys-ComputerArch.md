@@ -1,6 +1,6 @@
 ---
 title: Lec.4 操作系统概览
-description: Overview of an Operating System
+description: Overview of an Operating System (OS)
 ---
 
 ## 操作系统导论

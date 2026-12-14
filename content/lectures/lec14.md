@@ -169,7 +169,7 @@ description: Processor Structure and Function
 - **延迟分支 (Delayed Branch)**：由编译器或硬件自动重排指令顺序，将分支前一条不依赖分支结果的指令移至分支之后执行，以填充延迟槽。
 - **分支预测 (Branch Prediction)**：使用静态或动态预测技术提前猜测分支是否跳转。
 
-## 中断与异常（x86 分类）
+## 中断与异常
 
 在 x86 处理器中，打断正常控制流的事件分为两类：
 

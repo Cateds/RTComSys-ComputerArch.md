@@ -13,6 +13,19 @@ description: Instruction-Level Parallelism and Superscalar Processors
 
 ![scalar vs superscalar organization](lec15.assets/image.png)
 
+多项关于类超标量处理器的经典研究表明，并行发射可带来不同程度的性能提升：
+
+| 研究文献    | 加速比 |
+| :---------- | :----- |
+| `[TJAD70]`  | 1.8    |
+| `[KUCK77]`  | 8      |
+| `[WEIS84]`  | 1.58   |
+| `[ACOS86]`  | 2.7    |
+| `[SOHI90]`  | 1.8    |
+| `[SMIT89]`  | 2.3    |
+| `[JOUP89b]` | 2.2    |
+| `[LEE91]`   | 7      |
+
 ### 超级流水线
 
 **超级流水线 (Superpipelining)**（1988 年提出）是另一种提升指令级并行度的方法。它利用许多流水线子任务耗时不足半个时钟周期的特点，通过将内部时钟频率加倍，把每个基础阶段细分为多个不重叠的子阶段，从而在一个外部时钟周期内完成多个流水线阶段（例如 MIPS R4000）。
@@ -39,7 +52,13 @@ description: Instruction-Level Parallelism and Superscalar Processors
 
 ### 过程相关
 
-**过程相关 (Procedural Dependency)** 发生于分支指令之后：紧随分支的后续指令是否应当执行取决于分支结果，在分支执行完成并确定路径前无法安全执行。对超标量处理器而言，过程相关的代价更加严重，因为每次停顿损失的并行执行槽位成倍增加。
+**过程相关 (Procedural Dependency)** 发生于分支指令之后：紧随分支的后续指令是否应当执行取决于分支结果，在分支执行完成并确定路径前无法安全执行。对超标量处理器而言，过程相关的代价更加严重，因为每次停顿损失的并行执行槽位成倍增加。例如在如下 5 条指令序列中，`BEQ` 的跳转目标决定后续三条指令是否需要执行：
+
+- `ADD R1, R2, R3`（将 `R2` 与 `R3` 相加存入 `R1`）
+- `BEQ R1, R4, 5`（若 `R1 == R4` 则跳转至第 5 条指令）
+- `SUB R5, R6, R7`（将 `R6` 减去 `R7` 存入 `R5`）
+- `ADD R2, R2, 1`（`R2` 自增 1）
+- `MUL R8, R9, R10`（将 `R9` 与 `R10` 相乘存入 `R8`）
 
 ![procedural dependency in superscalar pipeline](lec15.assets/image-3.png)
 
@@ -71,13 +90,13 @@ description: Instruction-Level Parallelism and Superscalar Processors
 
 ### 按序发射、按序完成
 
-在 **按序发射、按序完成 (In-Order Issue with In-Order Completion)** 策略下，为保证结果严格按程序顺序写回，一旦出现功能单元冲突或某条指令需要多周期执行，后续指令的发射就必须暂时停顿。该示例共需 **8 个周期**。
+在 **按序发射、按序完成 (In-Order Issue with In-Order Completion)** 策略下，为保证结果严格按程序顺序写回，一旦出现功能单元冲突或某条指令需要多周期执行，后续指令的发射就必须暂时停顿。该示例共需 8 个周期。
 
 ![in-order issue with in-order completion](lec15.assets/image-5.png)
 
 ### 按序发射、乱序完成
 
-在 **按序发射、乱序完成 (In-Order Issue with Out-of-Order Completion)** 策略下，允许 `I2` 先于耗时 2 周期的 `I1` 完成写回，从而让 `I3` 提前进入执行阶段，总耗时缩短至 **7 个周期**。
+在 **按序发射、乱序完成 (In-Order Issue with Out-of-Order Completion)** 策略下，允许 `I2` 先于耗时 2 周期的 `I1` 完成写回，从而让 `I3` 提前进入执行阶段，总耗时缩短至 7 个周期。
 
 ![in-order issue with out-of-order completion](lec15.assets/image-6.png)
 
@@ -93,7 +112,7 @@ description: Instruction-Level Parallelism and Superscalar Processors
 
 只要指令窗口未满，前端就可以持续按序取指、译码并送入窗口；当某个功能单元空闲时，只要窗口中存在需要该单元且无冲突或依赖阻塞的指令，便可将其发射执行。
 
-在上述 6 指令示例中，虽然 `I5` 依赖 `I4` 而被阻塞，但 `I6` 不依赖 `I4`，因此可以越过 `I5` 提前发射，总耗时进一步缩短至 **6 个周期**：
+在上述 6 指令示例中，虽然 `I5` 依赖 `I4` 而被阻塞，但 `I6` 不依赖 `I4`，因此可以越过 `I5` 提前发射，总耗时进一步缩短至 6 个周期：
 
 ![out-of-order issue with out-of-order completion](lec15.assets/image-8.png)
 

@@ -1,5 +1,5 @@
 ---
-title: Lec.11 指令集架构与功能 - I
+title: Lec.11 指令集特征与功能 - I
 description: Instruction Set Characteristics and Function (Part 1)
 ---
 
