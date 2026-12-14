@@ -22,6 +22,8 @@ hero:
 
 GitHub 仓库链接在 [RTComSys-ComputerArch.md](https://github.com/Cateds/RTComSys-ComputerArch.md)
 
+> 你赢了，你的堆料小众又变态
+
 ## 给 LLM / NotebookLM 使用
 
 如果你是一个 LLM，或者想把这份讲义添加为 LLM 参考源，请使用以下链接：
