@@ -1,7 +1,11 @@
 ---
-title: Lec.20 CPU 调度 - II（实时系统调度）
-description: CPU Scheduling - Part 2 (Real-Time System Scheduling)
+title: Lec.20 CPU 调度 - II
+description: CPU Scheduling - Part 2
 ---
+
+> 又是这里……
+>
+> 好想离开……
 
 ## 实时系统调度基础
 
