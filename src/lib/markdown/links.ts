@@ -68,6 +68,23 @@ export const remarkRewriteLinks: Plugin<[], Root> = () => (tree, file) => {
     };
   }
 
+  /**
+   * Files such as `llms.txt` are served as-is, not rendered as a page.
+   * SvelteKit's client router still takes over same-origin links and applies
+   * the `trailingSlash` policy, so `./llms.txt` navigates to `/llms.txt/` and
+   * lands on the 404 page. `data-sveltekit-reload` hands these links back to
+   * the browser, which keeps the URL the author wrote.
+   */
+  const fileExtension =
+    /\.(?:txt|xml|pdf|zip|csv|json|webp|avif|png|jpe?g|gif|svg|mp4|webm|wasm|ics)$/i;
+
+  function markFileLink(node: { url: string; data?: unknown }) {
+    const { pathname } = splitSuffix(node.url);
+    if (!pathname || !fileExtension.test(pathname)) return;
+    const data = (node.data ?? {}) as { hProperties?: Record<string, unknown> };
+    node.data = { ...data, hProperties: { ...data.hProperties, "data-sveltekit-reload": "" } };
+  }
+
   visit(tree, "link", (node) => {
     if (/^(?:[a-z]+:|\/\/|mailto:|tel:)/i.test(node.url)) return;
     const { pathname, suffix } = splitSuffix(node.url);
@@ -75,13 +92,12 @@ export const remarkRewriteLinks: Plugin<[], Root> = () => (tree, file) => {
 
     if (pathname.startsWith("/")) {
       node.url = `${base}${pathname}${pathname.endsWith("/") || path.posix.extname(pathname) ? "" : "/"}${suffix}`;
-      return;
-    }
-
-    if (source && /\.(?:md|svx)$/.test(pathname)) {
+    } else if (source && /\.(?:md|svx)$/.test(pathname)) {
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(source), pathname));
       node.url = `${base}${routeFromSource(target)}${suffix}`;
     }
+
+    markFileLink(node);
   });
 
   visit(tree, "image", (node) => {

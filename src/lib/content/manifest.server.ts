@@ -239,6 +239,7 @@ export function getPrerenderEntries() {
 export function getLlmDocuments() {
   return readingOrder.map((document) => ({
     route: document.route,
+    source: document.source,
     title: document.title,
     description: document.description,
     body: document.body,

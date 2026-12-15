@@ -45,4 +45,9 @@ describe("markdown pipeline", () => {
     const markdown = "行内 $x^2$ 结束。\n\n$$\nE = mc^2\n$$\n";
     expect(await render(markdown)).toBe(await render(markdown));
   });
+
+  it("hands file links to the browser instead of the client router", async () => {
+    const code = await render("[llms.txt](./llms.txt)\n\n[llms-full](./llms-full.txt)\n");
+    expect(code.match(/data-sveltekit-reload/g)).toHaveLength(2);
+  });
 });
