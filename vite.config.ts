@@ -8,6 +8,7 @@ import { markdownPlugins } from "./src/lib/markdown/config.ts";
 import { moduleScriptPreprocess } from "./src/lib/markdown/module-script.ts";
 import { syncAssets } from "./scripts/optimize-images.ts";
 import { packSkills } from "./scripts/pack-skills.ts";
+import { syncMathImages } from "./src/lib/content/math-images.ts";
 
 const productionBase = "/RTComSys-ComputerArch.md";
 const isPagesBuild = process.env.DEPLOY_TARGET === "github-pages";
@@ -22,7 +23,7 @@ function optimizeImages(): Plugin {
   return {
     name: "rtcomsys:optimize-images",
     async buildStart() {
-      await syncAssets();
+      await Promise.all([syncAssets(), syncMathImages()]);
     },
   };
 }
@@ -65,7 +66,7 @@ function watchContent(): Plugin {
         }
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
-          syncAssets()
+          Promise.all([syncAssets(), syncMathImages()])
             .then(() => {
               server.ws.send({ type: "full-reload" });
             })

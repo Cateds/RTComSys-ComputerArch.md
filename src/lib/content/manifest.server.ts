@@ -250,10 +250,12 @@ export function getLlmDocuments() {
 export function getFeedDocuments() {
   return readingOrder
     .filter((document) => document.route !== "/")
-    .map(({ route, title, description, lastUpdated }) => ({
+    .map(({ route, title, description, lastUpdated, source, body }) => ({
       route,
       title,
       description,
       lastUpdated,
+      source,
+      body,
     }));
 }

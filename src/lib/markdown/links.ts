@@ -115,8 +115,9 @@ export const remarkRewriteLinks: Plugin<[], Root> = () => (tree, file) => {
         node.url = `${base}${resolved.target}${resolved.suffix}`;
       }
     }
-    const data = (node.data ?? {}) as { hProperties?: Record<string, unknown> };
-    node.data = { ...data, hProperties: { ...data.hProperties, ...properties } };
+    const target: { data?: unknown } = node;
+    const data = (target.data ?? {}) as { hProperties?: Record<string, unknown> };
+    target.data = { ...data, hProperties: { ...data.hProperties, ...properties } };
   });
 
   // Raw `<img>` tags (the Obsidian/EP export style) point at the same files.

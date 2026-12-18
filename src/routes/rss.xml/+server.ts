@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
 import siteConfig from "../../../site.config";
+import type { ImageMap } from "#lib/content/llms.js";
 import { getFeedDocuments } from "#lib/content/manifest.server.js";
+import { renderFeedHtml } from "#lib/content/rss.js";
 
 export const prerender = true;
 
@@ -12,6 +15,11 @@ function escapeXml(value: string) {
     .replaceAll("'", "&apos;");
 }
 
+function cdata(value: string) {
+  const clean = value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+  return `<![CDATA[${clean.replaceAll("]]>", "]]]]><![CDATA[>")}]]>`;
+}
+
 function absoluteUrl(route: string) {
   return `${siteConfig.productionOrigin}${siteConfig.productionBase.replace(/\/$/, "")}${route}`;
 }
@@ -22,15 +30,36 @@ function pubDate(value?: string) {
   return Number.isNaN(date.getTime()) ? undefined : date.toUTCString();
 }
 
-export function GET() {
-  const items = getFeedDocuments()
-    .map((item) => ({ ...item, pubDate: pubDate(item.lastUpdated) }))
-    .sort((a, b) => (b.lastUpdated ?? "").localeCompare(a.lastUpdated ?? ""));
-  const lastBuildDate =
-    items.find((item) => item.pubDate)?.pubDate ?? new Date().toUTCString();
-  const feedUrl = absoluteUrl("/rss.xml");
+/** `syncAssets()` writes the png → webp map before prerendering starts. */
+function imageMap(): ImageMap {
+  try {
+    return JSON.parse(readFileSync(".temp/images.json", "utf8")) as ImageMap;
+  } catch {
+    return {};
+  }
+}
 
-  const entries = items.flatMap((item) => {
+export async function GET() {
+  const origin = `${siteConfig.productionOrigin}${siteConfig.productionBase.replace(/\/$/, "")}`;
+  const images = imageMap();
+  const items = getFeedDocuments();
+
+  // Feed items follow the sidebar order. Every item gets the same date: some
+  // readers (Readest) sort by pubDate ascending, which would otherwise push the
+  // oldest pages to the top and scramble the reading order.
+  const latest = items
+    .map((item) => (item.lastUpdated ? new Date(item.lastUpdated).getTime() : Number.NaN))
+    .filter((time) => !Number.isNaN(time))
+    .sort((a, b) => a - b)
+    .at(-1);
+  const feedDate = new Date(latest ?? Date.now()).toUTCString();
+
+  const contents = await Promise.all(
+    items.map((item) => renderFeedHtml(item.body, { source: item.source, origin, images })),
+  );
+
+  const feedUrl = absoluteUrl("/rss.xml");
+  const entries = items.flatMap((item, index) => {
     const link = absoluteUrl(item.route);
     const description = item.description ?? `阅读《${item.title}》`;
     return [
@@ -39,7 +68,8 @@ export function GET() {
       `      <link>${escapeXml(link)}</link>`,
       `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
       `      <description>${escapeXml(description)}</description>`,
-      item.pubDate ? `      <pubDate>${item.pubDate}</pubDate>` : "",
+      `      <content:encoded>${cdata(contents[index])}</content:encoded>`,
+      `      <pubDate>${feedDate}</pubDate>`,
       item.route.startsWith("/skills/") ? "      <category>Agent Skills</category>" : "",
       "    </item>",
     ].filter(Boolean);
@@ -47,13 +77,13 @@ export function GET() {
 
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">',
     "  <channel>",
     `    <title>${escapeXml(siteConfig.title)}</title>`,
     `    <link>${escapeXml(absoluteUrl("/"))}</link>`,
     `    <description>${escapeXml(siteConfig.description)}</description>`,
     "    <language>zh-CN</language>",
-    `    <lastBuildDate>${lastBuildDate}</lastBuildDate>`,
+    `    <lastBuildDate>${feedDate}</lastBuildDate>`,
     `    <generator>${escapeXml(siteConfig.abbreviation)}</generator>`,
     `    <atom:link href="${escapeXml(feedUrl)}" rel="self" type="application/rss+xml" />`,
     ...entries,

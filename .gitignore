@@ -3,6 +3,7 @@ node_modules/
 build/
 static/**/*.assets/
 static/skills/
+static/math/
 .temp/
 test-results/
 pdf-output/

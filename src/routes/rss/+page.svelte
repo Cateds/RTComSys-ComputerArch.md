@@ -19,7 +19,7 @@
 
 <svelte:head>
   <title>RSS 订阅 · {siteConfig.title}</title>
-  <meta name="description" content="用 RSS 阅读器订阅本站讲义和 Agent Skills 的更新。" />
+  <meta name="description" content="用 RSS 阅读器订阅本站讲义、Tutorial、往年卷和 Agent Skills 的更新。" />
 </svelte:head>
 
 <article class="doc-content rss-page" data-pagefind-body>
@@ -39,7 +39,7 @@
   </p>
 
   <h2>包含什么</h2>
-  <p>课程讲义和 Agent Skills 页面，按最近更新时间排序；首页不进入 feed。</p>
+  <p>按网站目录顺序（课程讲义 → Tutorial → 往年卷 → Agent Skills）列出全部页面；首页不进入 feed。正文随 feed 全文提供，公式渲染成 SVG 图片，方便不支持 MathJax 的阅读器显示。</p>
 </article>
 
 <style>
